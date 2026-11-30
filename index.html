@@ -349,6 +349,23 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 :root.nm .mv{background:rgba(190,150,255,.14)}
 :root.nm .sel{box-shadow:inset 0 0 0 3px #FFF3D0,inset 0 0 14px rgba(255,243,208,.6)}
 :root.nm .caps{background:rgba(205,190,245,.28)}
+
+.pill.auto{font-size:15px;padding:0 15px;gap:6px}
+.pill.auto svg{fill:currentColor;stroke-width:2.2}
+.bar{width:30px}
+.mr{gap:6px}
+.mr-p{width:36px}
+.st{width:70px}
+.mr-e{width:46px;flex:none;text-align:center;font-size:13px;font-weight:800;color:var(--gold)}
+.mr-e.no{color:var(--mute);font-weight:600}
+.mrh{display:flex;gap:6px;padding:0 10px;margin:0 0 2px;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--mute);text-transform:uppercase}
+.mrh i{font-style:normal;text-align:center;flex:none}
+.tbil{display:flex;justify-content:center;gap:14px;margin:0 0 6px;font-size:12.5px;color:var(--mute)}
+.tbil b{color:var(--ink);font-size:15px;margin-right:3px}
+.tbil .tv b{color:#8fd16a}.tbil .tl b{color:#f19a8e}.tbil .tn b{color:#D9BE8A}
+.lwarn{margin:2px 0 10px;text-align:center;font-size:13px;font-weight:700;color:#f19a8e}
+@media(max-height:700px){.tbil{margin-bottom:3px}.mrh{font-size:9px}.mr{height:27px}.sum{margin-bottom:4px}}
+@media(max-height:700px){:root.gm #cap{font-size:14px;line-height:1.25}:root.gm #cap>div[style*='13px']{font-size:12px!important}}
 </style>
 </head>
 <body>
@@ -379,13 +396,14 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 <button class="rb" onclick="go(-1)" aria-label="Coup précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <button class="rb main" onclick="go(1)" aria-label="Coup suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 <button class="rb" onclick="jump(0)" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></button>
+<button class="pill auto" id="autob" onclick="autoToggle()" aria-label="Lecture automatique"><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg><span id="autot">Auto</span></button>
 </div>
 <div id="c-train" class="ctr" style="display:none">
 <button class="pill" onclick="hintGo()"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Indice</button>
 <button class="rb" onclick="restart()" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></button>
 </div>
 <div id="c-game" class="ctr" style="display:none">
-<button class="pill" onclick="openLv()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Nouvelle partie</button>
+<button class="pill" onclick="newGame()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Nouvelle partie</button>
 </div>
 <div id="ml"></div>
 </div>
@@ -401,10 +419,10 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 <p class="gl"><span class="dot w"></span>Avec les Blancs</p>
 <div id="cw" class="chips"></div>
 <p class="gl"><span class="dot b"></span>Avec les Noirs</p>
-<div id="cb" class="chips"></div>
+<div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 23</p>
+<p class="ver">Version 24</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -428,6 +446,7 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 <div class="sh-h"></div>
 <p class="sh-t">Niveau de l'adversaire</p>
 <p class="gsum">Force estimée en Elo (approximative). La partie démarre dès que tu choisis.</p>
+<p class="lwarn">⚠ Recommencer une partie en cours compte pour une défaite.</p>
 <div id="lvl" class="lvl"></div>
 </div>
 </div>
@@ -446,6 +465,8 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 <div class="seg"><button id="sg-l" class="on" onclick="setSort('liste')">Liste</button><button id="sg-n" onclick="setSort('note')">Tri par note</button></div>
 <button class="xb" onclick="closeTable()" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div class="sum" id="tsum"></div>
+<div class="tbil" id="tbil"></div>
+<div class="mrh"><span style="flex:1"></span><i style="width:72px">Maîtrise</i><i style="width:70px">Niveau</i><i style="width:46px">Elo</i></div>
 <ul class="mlist" id="mlist"></ul>
 <p class="leg" id="tleg"></p>
 </div>
@@ -562,12 +583,12 @@ function dlg(t,p,ok,fn,single){$('dlg-t').textContent=t;$('dlg-p').textContent=p
 function dlgClose(){$('dlg').className='dlg';}
 function askReset(one){
 if(one){var o=O(),v=mastery(o.id);
-if(v===null){dlg('Rien à remettre à zéro','« '+o.n+' » n\'a pas encore de note.','OK',null,true);return;}
-dlg('Remettre à zéro ?','Ta maîtrise de « '+o.n+' » ('+v+' %) sera effacée. Cette action est définitive.','Remettre à zéro',function(){delete M[o.id];saveM();runPct=null;chips();draw();});
+if(v===null&&!eloOf(o.id)){dlg('Rien à remettre à zéro','« '+o.n+' » n\'a pas encore de note.','OK',null,true);return;}
+dlg('Remettre à zéro ?','Ta maîtrise de « '+o.n+' »'+(v===null?'':' ('+v+' %)')+' et son Elo gagné seront effacés (le bilan victoires/défaites est conservé). Cette action est définitive.','Remettre à zéro',function(){delete M[o.id];if(B.o[o.id])B.o[o.id].e=0;saveB();saveM();runPct=null;chips();draw();});
 }else{
-var any=OPS.some(function(x){return mastery(x.id)!==null;});
+var any=OPS.some(function(x){return mastery(x.id)!==null||eloOf(x.id);});
 if(!any){dlg('Rien à remettre à zéro','Aucune ouverture n\'a encore de note.','OK',null,true);return;}
-dlg('Tout remettre à zéro ?','Les notes de maîtrise de toutes les ouvertures seront effacées. Cette action est définitive.','Tout effacer',function(){M={};saveM();runPct=null;chips();draw();});}
+dlg('Tout remettre à zéro ?','Les notes de maîtrise et les Elo gagnés de toutes les ouvertures seront effacés (le bilan victoires/défaites est conservé). Cette action est définitive.','Tout effacer',function(){M={};for(var k in B.o)B.o[k].e=0;saveB();saveM();runPct=null;chips();draw();});}
 }
 loadM();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
@@ -618,7 +639,7 @@ if(anim)slide(r,flip);
 var n=o.st.length,cap='';
 $('info').textContent=o.d;
 if(mode==='learn'){
-cap=idx===0?'<span style="color:var(--mute)">'+o.d+(flip?' Tu joues les Noirs (en bas).':'')+' Appuie sur la flèche pour commencer.</span>':'<b>'+labF(idx-1)+'</b><br>'+o.st[idx-1][2];
+cap=idx===0?'<span style="color:var(--mute)">'+o.d+(flip?' Tu joues les Noirs (en bas).':'')+' Touche ▶ (pas à pas) ou Auto.</span>':'<b>'+labF(idx-1)+'</b><br>'+o.st[idx-1][2];
 }else{
 if(idx>0)cap+='<b>'+labF(idx-1)+'</b> '+o.st[idx-1][2]+'<br>';
 if(idx>=n){cap+='<div class="ok" style="margin-top:6px">Terminé : '+score+' coups trouvés du premier coup sur '+(o.s==='w'?Math.ceil(n/2):Math.floor(n/2))+' ('+runPct+' %). Maîtrise : '+mastery(o.id)+' %.</div>';}
@@ -635,8 +656,15 @@ if(mode==='train'&&i>=idx)break;
 m+='<span class="mv'+(mode==='learn'?' cl':'')+(i===idx-1?' on':'')+'"'+(mode==='learn'?' onclick="jump('+(i+1)+')"':'')+'>'+lab(i)+'</span> ';}
 $('ml').innerHTML=m;var on=$('ml').querySelector('.on');$('ml').scrollLeft=on?on.offsetLeft-$('ml').clientWidth/2+on.offsetWidth/2:0;
 }
-function go(d){idx=Math.max(0,Math.min(O().st.length,idx+d));draw();}
-function jump(i){idx=i;draw();}
+
+var autoOn=false,autoTm=null;
+function autoIco(){var a=$('autob');if(!a)return;a.querySelector('svg').innerHTML=autoOn?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l12 8-12 8z"/>';$('autot').textContent=autoOn?'Pause':'Auto';}
+function autoStop(){autoOn=false;clearTimeout(autoTm);autoIco();}
+function autoToggle(){if(autoOn){autoStop();return;}if(mode!=='learn')return;var n=O().st.length;if(idx>=n){idx=0;draw();}autoOn=true;autoIco();autoTm=setTimeout(autoTick,idx===0?600:250);}
+function autoTick(){if(!autoOn||mode!=='learn')return;var n=O().st.length;if(idx>=n){autoStop();return;}idx++;draw();if(idx>=n){autoStop();return;}var t=(O().st[idx-1][2]||'').length;autoTm=setTimeout(autoTick,Math.min(4200,1400+t*32));}
+document.addEventListener('visibilitychange',function(){if(document.hidden)autoStop();});
+function go(d){autoStop();idx=Math.max(0,Math.min(O().st.length,idx+d));draw();}
+function jump(i){autoStop();idx=i;draw();}
 function clk(s){
 if(mode==='game'){gClk(s);return;}
 if(!userTurn())return;
@@ -652,13 +680,14 @@ if(busy){setTimeout(function(){idx++;busy=false;msg='';draw();},700);}
 }else{tries++;sel=null;msg="Ce n'est pas le coup de l'ouverture. Essaie encore ou demande un indice.";draw();replay($('frame'),'shake');if(navigator.vibrate)navigator.vibrate(60);}
 }
 function hintGo(){if(!userTurn())return;hintL++;tries=1;if(hintL>=3){msg='Le coup est '+O().st[idx][0]+'.';hintL=2;tries=1;}else{msg='';}draw();}
-function restart(){if(mode==='game'){gStart();return;}runPct=null;idx=(mode==='train'&&O().s==='b')?1:0;sel=null;hintL=0;tries=0;score=0;msg='';busy=false;draw();}
+function restart(){autoStop();if(mode==='game'){if(!gEnter())gStart();return;}runPct=null;idx=(mode==='train'&&O().s==='b')?1:0;sel=null;hintL=0;tries=0;score=0;msg='';busy=false;draw();}
 function setMode(m){mode=m;$('m-learn').className='mode'+(m==='learn'?' on':'');$('m-train').className='mode'+(m==='train'?' on':'');$('m-game').className='mode'+(m==='game'?' on':'');document.documentElement.classList.toggle('gm',m==='game');$('c-game').style.display=m==='game'?'flex':'none';$('c-learn').style.display=m==='learn'?'flex':'none';$('c-train').style.display=m==='train'?'flex':'none';restart();replay($('frame'),'pop');if(m==='game'&&!lvSaved())openLv();}
-function pick(i){cur=i;closeSheet();restart();chips();replay($('frame'),'pop');}
+function pickGo(i){cur=i;closeSheet();restart();chips();replay($('frame'),'pop');}
+function pick(i){if(mode==='game'&&gInProg()&&OPS[i].id!==g.oid){dlg("Changer d'ouverture ?","La partie en cours s'arrête et compte pour une défaite.",'Changer (défaite)',function(){gAbandon();pickGo(i);});return;}pickGo(i);}
 function chips(){
 var w='',b='';
 OPS.forEach(function(o,i){var h='<button class="chip '+o.s+(i===cur?' on':'')+'" onclick="pick('+i+')">'+o.n+pcHtml(mastery(o.id))+'</button>';if(o.s==='w')w+=h;else b+=h;});
-$('cw').innerHTML=w;$('cb').innerHTML=b;var c=OPS[cur];$('oname').textContent=c.n;$('oside').textContent=c.s==='w'?'Blancs':'Noirs';$('odot').className='dot '+c.s;var v=mastery(c.id),tot=0,k=0;OPS.forEach(function(x){var m=mastery(x.id);if(m!==null){tot+=m;k++;}});
+$('cw').innerHTML=w;$('cbk').innerHTML=b;var c=OPS[cur];$('oname').textContent=c.n;$('oside').textContent=c.s==='w'?'Blancs':'Noirs';$('odot').className='dot '+c.s;var v=mastery(c.id),tot=0,k=0;OPS.forEach(function(x){var m=mastery(x.id);if(m!==null){tot+=m;k++;}});
 var op=$('opc');op.style.display=v===null?'none':'';op.className='pc '+(v===null?'':pcCls(v));op.textContent=v===null?'':v+' %';
 $('gsum').innerHTML=k?'Maîtrise globale : <b>'+Math.round(tot/k)+' %</b> · '+k+'/'+OPS.length+' ouvertures testées':'Entraîne-toi pour voir ta maîtrise de chaque ouverture';
 $('info').textContent=c.d+(v===null?'':' — Maîtrise '+v+' % sur '+Math.min(5,M[c.id].r.length)+' dernière'+(M[c.id].r.length>1?'s':'')+' partie'+(M[c.id].r.length>1?'s':'')+'.');
@@ -670,10 +699,11 @@ var cnt={hi:0,mid:0,lo:0,no:0},games=0,it=OPS.map(function(o,i){var v=mastery(o.
 if(sortMode==='note')it.sort(function(a,b){return (a.v===null?-1:a.v)-(b.v===null?-1:b.v)||a.i-b.i;});
 var rows='';
 it.forEach(function(x){
-rows+='<li class="mr'+(x.i===cur?' cur':'')+'" onclick="goTo('+x.i+')"><span class="dot '+x.o.s+'"></span><span class="mr-n">'+x.o.n+'</span><div class="bar">'+(x.v===null?'':'<i class="'+x.s[0]+'" style="width:'+x.v+'%"></i>')+'</div><span class="mr-p">'+(x.v===null?'—':x.v+' %')+'</span><span class="st '+x.s[0]+'">'+x.s[1]+'</span></li>';});
+rows+='<li class="mr'+(x.i===cur?' cur':'')+'" onclick="goTo('+x.i+')"><span class="dot '+x.o.s+'"></span><span class="mr-n">'+x.o.n+'</span><div class="bar">'+(x.v===null?'':'<i class="'+x.s[0]+'" style="width:'+x.v+'%"></i>')+'</div><span class="mr-p">'+(x.v===null?'—':x.v+' %')+'</span><span class="st '+x.s[0]+'">'+x.s[1]+'</span><span class="mr-e'+(eloOf(x.o.id)?'':' no')+'">'+(eloOf(x.o.id)||'—')+'</span></li>';});
+$('tbil').innerHTML='<span class="tv"><b>'+B.t.w+'</b>victoire'+(B.t.w>1?'s':'')+'</span><span class="tn"><b>'+B.t.d+'</b>nulle'+(B.t.d>1?'s':'')+'</span><span class="tl"><b>'+B.t.l+'</b>défaite'+(B.t.l>1?'s':'')+'</span>';
 $('mlist').innerHTML=rows;
 $('tsum').innerHTML='<div class="hi"><b>'+cnt.hi+'</b>Maîtrisées</div><div class="mid"><b>'+cnt.mid+'</b>En progrès</div><div class="lo"><b>'+cnt.lo+'</b>À travailler</div><div><b>'+cnt.no+'</b>À tester</div>';
-$('tleg').textContent='Maîtrisée ≥ 80 % · En progrès 50-79 % · À travailler < 50 %. Moyenne des 5 dernières parties'+(games?' · '+games+' partie'+(games>1?'s':'')+' jouée'+(games>1?'s':''):'')+'.';
+$('tleg').textContent='Maîtrisée ≥ 80 % · En progrès 50-79 % · À travailler < 50 %. Moyenne des 5 dernières parties. Elo gagné = plus haut niveau battu en respectant l\'ouverture (≥ 80 %)'+(games?' · '+games+' partie'+(games>1?'s':'')+' jouée'+(games>1?'s':''):'')+'.';
 $('sg-l').className=sortMode==='liste'?'on':'';$('sg-n').className=sortMode==='note'?'on':'';}
 function setSort(s){sortMode=s;renderTable();}
 function goTo(i){closeTable();pick(i);}
@@ -750,17 +780,21 @@ var LK='ouvertures-niveau-v1',lvl=2;
 function lvSaved(){try{return localStorage.getItem(LK)!==null;}catch(e){return false;}}
 function openLv(){var h='';LV.forEach(function(l,i){h+='<button class="lvb'+(i===lvl?' on':'')+'" onclick="setLv('+i+')"><b>'+l.e+'</b><span>'+l.t+'</span></button>';});$('lvl').innerHTML=h;$('lsheet').className='sheet open';}
 function closeLv(){$('lsheet').className='sheet';}
-function setLv(i){lvl=i;try{localStorage.setItem(LK,String(i));}catch(e){}closeLv();gStart();}
+function setLv(i){lvl=i;try{localStorage.setItem(LK,String(i));}catch(e){}closeLv();if(gInProg())gAbandon();gStart();}
+function newGame(){if(gInProg()){dlg('Recommencer ?','Une partie est en cours. Recommencer compte pour une défaite.','Recommencer',function(){openLv();});}else openLv();}
 function gTot(){var n=O().st.length;return O().s==='w'?Math.ceil(n/2):Math.floor(n/2);}
-function gStart(){var o=O();g={st:newSt(),hist:[],hits:0,inBook:true,done:false,pct:null,over:'',chk:false,sel:null,dests:[],last:[],busy:false,dev:'',tok:(g.tok||0)+1,caps:[],ghost:null,pend:null};
+function gStart(){var o=O();gClr();g={st:newSt(),hist:[],hits:0,inBook:true,done:false,pct:null,over:'',chk:false,sel:null,dests:[],last:[],busy:false,dev:'',tok:(g.tok||0)+1,caps:[],ghost:null,pend:null,nu:0,keys:[],hc:0,rec:false,note:'',oid:o.id,elo:0};g.keys.push(posKey(g.st));
 draw();if(o.s==='b'){g.busy=true;draw();var t=g.tok;setTimeout(function(){if(t===g.tok)gBook();},650);}replay($('frame'),'pop');}
 function gMine(){return g.st.t===O().s;}
 function gFind(f,t,pr){var r=null;legal(g.st).forEach(function(m){if(!r&&m.f===f&&m.t===t&&(!pr||(m.pr&&m.pr.toUpperCase()===pr)))r=m;});return r;}
-function gPlay(m,tag){var w=g.st.t==='w',cs=m.x===1?m.t+(w?-8:8):m.t,cp=g.st.b[cs];if(cp){g.caps.push(cp);g.ghost={sq:sqn(cs),pc:cp};}
-g.st=applyM(g.st,m);g.hist.push({n:sqn(m.f)+'-'+sqn(m.t)+(m.pr?'='+m.pr.toUpperCase():''),tag:tag||''});g.last=[sqn(m.f),sqn(m.t)];
+function gPlay(m,tag){var pw0=g.st.b[m.f],isP=pw0&&pw0.toUpperCase()==='P',w=g.st.t==='w',cs=m.x===1?m.t+(w?-8:8):m.t,cp=g.st.b[cs];if(cp){g.caps.push(cp);g.ghost={sq:sqn(cs),pc:cp};}
+g.st=applyM(g.st,m);g.hc=(cp||isP)?0:(g.hc||0)+1;g.hist.push({n:sqn(m.f)+'-'+sqn(m.t)+(m.pr?'='+m.pr.toUpperCase():''),tag:tag||''});g.last=[sqn(m.f),sqn(m.t)];
 if(m.x===2)g.last.push(sqn(m.t+1),sqn(m.t-1));if(m.x===3)g.last.push(sqn(m.t-2),sqn(m.t+1));
 var ms=legal(g.st);g.chk=inChk(g.st,g.st.t);g.over='';
-if(!ms.length){g.over=g.chk?'mat':'pat';}}
+if(!ms.length){g.over=g.chk?'mat':'pat';}
+else{var k=posKey(g.st),c=0;g.keys.push(k);g.keys.forEach(function(x){if(x===k)c++;});
+if(insuf(g.st.b))g.over='ins';else if(c>=3)g.over='rep';else if(g.hc>=100)g.over='c50';}
+if(g.over)gRecord();}
 function gFinish(){if(g.done)return;g.done=true;var tot=gTot();g.pct=Math.round(100*g.hits/Math.max(1,tot));
 var d=PM[O().id]||{r:[],n:0};d.r.push(g.pct);if(d.r.length>5)d.r.shift();d.n=(d.n||0)+1;PM[O().id]=d;saveP();chips();
 if(g.pct>=80)setTimeout(confetti,300);}
@@ -782,7 +816,7 @@ function gDo(m){var o=O(),ply=g.hist.length,tag='',fl=o.s==='b',t=g.tok;
 if(g.inBook&&ply<o.st.length){var e=mvs(o.st[ply][1])[0];
 if(sqi(e[0])===m.f&&sqi(e[1])===m.t){g.hits++;tag='ok';}
 else{g.inBook=false;tag='bad';g.dev='Le coup de l\'ouverture était '+o.st[ply][0]+'.';}}
-g.sel=null;g.dests=[];gPlay(m,tag);g.busy=true;
+g.sel=null;g.dests=[];g.nu=(g.nu||0)+1;g.note='';gPlay(m,tag);g.busy=true;
 if(g.inBook&&g.hist.length>=o.st.length)gFinish();
 if(!g.inBook)gFinish();
 if(g.over)g.busy=false;
@@ -804,16 +838,44 @@ $('cp-top').innerHTML=capRow(mine,st2-su);$('cp-bot').innerHTML=capRow(theirs,su
 var pr=$('promo');if(g.pend){var bs='';['Q','R','B','N'].forEach(function(k){bs+='<button class="pr-b" onclick="gPromo(\''+k+'\')" aria-label="'+k+'"><span class="'+(uw?'pw':'pb')+'">'+G[k]+'</span></button>';});pr.innerHTML='<div class="pr-box"><div class="pr-t">Promotion : choisis une pièce</div><div class="pr-row">'+bs+'</div></div>';pr.className='promo on';}else{pr.className='promo';pr.innerHTML='';}
 var tot=gTot(),cap='',av=pAvg(o.id),lv=LV[lvl];
 if(g.over==='mat'){var win=g.st.t!==o.s;cap+='<div style="font-size:19px;font-weight:800;color:'+(win?'#8fd16a':'#f19a8e')+'">Échec et mat ! '+(win?'Tu as gagné 🎉':'Tu as perdu.')+'</div>';if(win&&!g.cf){g.cf=1;setTimeout(confetti,200);}}
-else if(g.over==='pat')cap+='<div style="font-size:19px;font-weight:800;color:#D9BE8A">Pat : partie nulle.</div>';
+else if(g.over){var dt={pat:'Pat : partie nulle.',ins:'Matériel insuffisant : partie nulle.',rep:'Triple répétition : partie nulle.',c50:'Règle des 50 coups : partie nulle.'};cap+='<div style="font-size:19px;font-weight:800;color:#D9BE8A">'+dt[g.over]+'</div>';}
 else if(g.chk)cap+='<div class="chkb">'+(gMine()?'Tu es en échec !':'Échec au roi adverse !')+'</div>';
 if(g.done){cap+='<div class="'+(g.pct>=80?'ok':'')+'" style="font-weight:800;'+(g.pct<80?'color:'+(g.pct>=50?'#D9BE8A':'#f19a8e'):'')+'">Ouverture respectée à '+g.pct+' % <span style="font-weight:600;font-size:14px">('+g.hits+'/'+tot+')'+(g.dev?' · '+g.dev:'')+'</span></div>';}
-else cap+='<div>Joue la <b>'+o.n+'</b> : suis les coups, puis la partie continue. <span style="color:var(--mute)">Conformes : '+g.hits+'/'+tot+'.</span></div>';
-cap+='<div style="font-size:13px;color:var(--mute)">Adversaire ≈ '+lv.e+' Elo ('+lv.t+')'+(g.busy&&!g.over?' · il réfléchit…':'')+'</div>';
+else cap+='<div>Ouverture <b>'+o.n+'</b> <span style="color:var(--mute)">· conformes '+g.hits+'/'+tot+'</span></div>';
+if(g.elo)cap+='<div class="ok" style="font-size:14px">Maîtrise enregistrée : victoire à '+g.elo+' Elo avec l\'ouverture respectée.</div>';
+if(g.note)cap+='<div style="font-size:13px;color:var(--mute)">'+g.note+'</div>';
+cap+='<div style="font-size:13px;color:var(--mute)">≈ '+lv.e+' Elo · Bilan '+B.t.w+'V '+B.t.d+'N '+B.t.l+'D'+(g.busy&&!g.over?' · il réfléchit…':'')+'</div>';
 $('cap').innerHTML=cap;$('cap').scrollTop=0;
 var m='';g.hist.forEach(function(k,j){m+='<span class="mv'+(k.tag==='ok'?' gok':(k.tag==='bad'?' gbad':''))+(j===g.hist.length-1?' on':'')+'">'+(j%2===0?(j/2+1)+'.':'')+k.n+'</span> ';});
 $('ml').innerHTML=m;$('ml').scrollLeft=$('ml').scrollWidth;
-$('info').textContent=o.d+(av!==null?' — Parties libres : moyenne '+av+' %.':'');L={cur:cur,mode:mode,idx:-1};}
+$('info').textContent=o.d+(av!==null?' — Parties libres : moyenne '+av+' %.':'');L={cur:cur,mode:mode,idx:-1};gSave();}
 loadP();
+
+var BK='ouvertures-bilan-v1',B={t:{w:0,d:0,l:0},o:{}},SK='ouvertures-partie-en-cours-v1';
+(function(){try{var q=JSON.parse(localStorage.getItem(BK)||'null');if(q&&q.t){B=q;B.o=B.o||{};}}catch(e){}})();
+function saveB(){try{localStorage.setItem(BK,JSON.stringify(B));}catch(e){}}
+function bo(id){return B.o[id]||(B.o[id]={w:0,d:0,l:0,e:0});}
+function eloOf(id){return (B.o[id]&&B.o[id].e)||0;}
+function bAdd(id,r){B.t[r]=(B.t[r]||0)+1;var d=bo(id);d[r]=(d[r]||0)+1;saveB();}
+function posKey(st){return st.b.map(function(x){return x||'.';}).join('')+st.t+st.c+st.e;}
+function insuf(b){var n=[];for(var i=0;i<64;i++){var p=b[i];if(p&&p.toUpperCase()!=='K')n.push(p.toUpperCase());}return n.length===0||(n.length===1&&(n[0]==='N'||n[0]==='B'));}
+function gInProg(){return !!g&&g.nu>0&&!g.over&&!g.rec;}
+function gClr(){try{localStorage.removeItem(SK);}catch(e){}}
+function gSave(){if(!gInProg())return;try{localStorage.setItem(SK,JSON.stringify({oid:g.oid,lvl:lvl,st:g.st,hist:g.hist,hits:g.hits,inBook:g.inBook,done:g.done,pct:g.pct,dev:g.dev,chk:g.chk,last:g.last,caps:g.caps,nu:g.nu,keys:g.keys,hc:g.hc}));}catch(e){}}
+function gHasSaved(){try{var q=JSON.parse(localStorage.getItem(SK)||'null');return !!(q&&q.st&&q.st.b&&q.st.b.length===64&&OPS.some(function(o){return o.id===q.oid;}));}catch(e){return false;}}
+function gAbandon(){if(!gInProg())return;g.rec=true;bAdd(g.oid,'l');gClr();chips();}
+function gRecord(){if(g.rec)return;g.rec=true;var o=O(),res=g.over==='mat'?(g.st.t!==o.s?'w':'l'):'d';bAdd(o.id,res);
+if(res==='w'){var p=g.pct!==null?g.pct:Math.round(100*g.hits/Math.max(1,gTot()));if(p>=80){var e=LV[lvl].e,d=bo(o.id);if(!d.e||e>d.e){d.e=e;saveB();}g.elo=e;}}
+gClr();chips();}
+function gResume(){if(g.over||g.rec)return;if(!gMine()){g.busy=true;draw();var t=g.tok,o=O();setTimeout(function(){if(t!==g.tok)return;if(g.inBook&&g.hist.length<o.st.length)gBook();else gEngine();},500);}}
+function gEnter(){
+if(gInProg()){var i=OPS.findIndex(function(o){return o.id===g.oid;});if(i>=0){cur=i;chips();g.note='Partie reprise.';draw();gResume();return true;}}
+try{var q=JSON.parse(localStorage.getItem(SK)||'null');if(!q||!q.st||!q.st.b||q.st.b.length!==64)return false;var i2=OPS.findIndex(function(o){return o.id===q.oid;});if(i2<0)return false;
+cur=i2;if(LV[q.lvl])lvl=q.lvl;
+g={st:q.st,hist:q.hist||[],hits:q.hits||0,inBook:q.inBook,done:!!q.done,pct:q.pct,over:'',chk:!!q.chk,sel:null,dests:[],last:q.last||[],busy:false,dev:q.dev||'',tok:(g.tok||0)+1,caps:q.caps||[],ghost:null,pend:null,nu:q.nu||1,keys:q.keys||[],hc:q.hc||0,rec:false,note:'Partie reprise.',oid:q.oid,elo:0};
+chips();draw();gResume();return true;}catch(e){return false;}}
+window.addEventListener('pagehide',gSave);
+document.addEventListener('visibilitychange',function(){if(document.hidden)gSave();});
 
 /* ===== Tutoriel animé ===== */
 var TK='ouvertures-tuto-v1',tt=0,tOn=false,tOm='learn',tOc=0;
@@ -928,7 +990,7 @@ function spTap(){if(spBlocked){spBlocked=false;audioOn().then(function(ok){if(ok
 function unlockOnce(){audioOn().then(function(ok){if(ok&&!spOn)musicStart();});}
 ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,unlockOnce,{passive:true});});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mode,.chip,.rb,.pill');if(!b||RM)return;var r=b.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height)*1.6;s.className='rp';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(function(){s.remove();},650);});
-chips();draw();
+chips();draw();if(gHasSaved())setMode('game');
 document.getElementById('cb').src=document.getElementById('cf').src;spStart();
 if('serviceWorker' in navigator){var hadSW=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window.__rl){window.__rl=1;location.reload();}});
