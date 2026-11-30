@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Ouvertures d'échecs",
-  "short_name": "Ouvertures",
+  "name": "knightmare",
+  "short_name": "knightmare",
   "description": "Apprendre et s'entraîner sur 12 ouvertures et gambits d'échecs.",
   "lang": "fr",
   "start_url": "./",
