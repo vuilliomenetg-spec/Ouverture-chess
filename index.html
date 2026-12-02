@@ -366,6 +366,14 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 .lwarn{margin:2px 0 10px;text-align:center;font-size:13px;font-weight:700;color:#f19a8e}
 @media(max-height:700px){.tbil{margin-bottom:3px}.mrh{font-size:9px}.mr{height:27px}.sum{margin-bottom:4px}}
 @media(max-height:700px){:root.gm #cap{font-size:14px;line-height:1.25}:root.gm #cap>div[style*='13px']{font-size:12px!important}}
+
+/* ===== V25 : mise en page adaptative ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{height:var(--H,100dvh)}
+.app{height:calc(var(--H,100dvh) - 20px)}
+.sheet{inset:auto;left:0;right:0;top:0;height:var(--H,100dvh)}
+.sh-body{max-height:calc(var(--H,100dvh)*.92);overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+#tsheet .sh-body{max-height:calc(var(--H,100dvh)*.97)}
 </style>
 </head>
 <body>
@@ -422,7 +430,7 @@ body{box-sizing:border-box;height:100vh;height:100dvh}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 24</p>
+<p class="ver">Version 25</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -991,6 +999,24 @@ function unlockOnce(){audioOn().then(function(ok){if(ok&&!spOn)musicStart();});}
 ['pointerdown','keydown','touchstart'].forEach(function(ev){document.addEventListener(ev,unlockOnce,{passive:true});});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mode,.chip,.rb,.pill');if(!b||RM)return;var r=b.getBoundingClientRect(),s=document.createElement('span'),d=Math.max(r.width,r.height)*1.6;s.className='rp';s.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';b.appendChild(s);setTimeout(function(){s.remove();},650);});
 chips();draw();if(gHasSaved())setMode('game');
+/* ===== V25 : ajustement automatique à l'écran ===== */
+function fit(){
+var R=document.documentElement,app=document.querySelector('.app');if(!app)return;
+var vv=window.visualViewport,H=Math.round((vv&&vv.height)||innerHeight),W=Math.round((vv&&vv.width)||innerWidth);
+R.style.setProperty('--H',H+'px');
+if(!app.clientHeight)return;
+var lo=16,hi=Math.max(16,Math.floor(Math.min(W*.92-20,500)/8)),best=lo;
+while(lo<=hi){var mid=(lo+hi)>>1;R.style.setProperty('--cell',mid+'px');
+if(app.scrollHeight<=app.clientHeight+1){best=mid;lo=mid+1;}else hi=mid-1;}
+R.style.setProperty('--cell',best+'px');}
+(function(){var t=null;function q(){clearTimeout(t);t=setTimeout(fit,60);}
+window.addEventListener('resize',q);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
+if(window.visualViewport)visualViewport.addEventListener('resize',q);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+window.addEventListener('load',function(){fit();setTimeout(fit,500);setTimeout(fit,1500);});
+var _sm=setMode;setMode=function(){var r=_sm.apply(this,arguments);fit();return r;};
+fit();})();
+
 document.getElementById('cb').src=document.getElementById('cf').src;spStart();
 if('serviceWorker' in navigator){var hadSW=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window.__rl){window.__rl=1;location.reload();}});
