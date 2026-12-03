@@ -456,6 +456,30 @@ body{height:var(--H,100dvh)}
 #sphint::before,#sphint::after{content:"";position:absolute;top:50%;width:13px;height:13px;margin-top:-6.5px;background:linear-gradient(135deg,#fff2b8,#d9ae52);border:1.5px solid #5a3d0a;transform:rotate(45deg);box-shadow:0 0 8px rgba(255,210,110,.8)}
 #sphint::before{left:-12px}#sphint::after{right:-12px}
 @media(max-height:700px){#sphint{padding:9px 30px;font-size:16px}}
+
+/* ===== V30 : écrans courts -> plus d'espace pour l'échiquier ===== */
+@media(max-height:820px){
+.app{gap:6px}.top,.stage{gap:6px}
+.dtop{height:30px;font-size:14px}.qbtn{width:30px;height:30px}.qbtn .gr{width:18px;height:18px}
+.mode,.obtn,.tbtn{height:38px}.mode,.obtn{font-size:17px}.tbtn{width:42px}
+.modes{gap:8px}.orow{gap:8px}
+.caps{height:26px;font-size:21px;border-radius:10px}.caps em{font-size:13px}
+.fw{gap:2px}
+.card{padding:6px 10px;border-radius:18px}
+.ctr{margin:3px 0;gap:12px}
+.rb{width:42px;height:42px}.rb svg{width:21px;height:21px}
+.rb.main{width:50px;height:50px}.rb.main svg{width:26px;height:26px}
+.pill{height:42px;font-size:15px}
+#cap{height:auto;min-height:40px;max-height:62px;font-size:14px;line-height:1.35}
+#cap b{font-size:16px}
+#ml{line-height:1.7;padding:0}.mv{font-size:13px}
+}
+@media(max-height:700px){
+.mode,.obtn,.tbtn{height:34px}.mode,.obtn{font-size:16px}.tbtn{width:38px}
+.caps{height:22px;font-size:18px}
+.rb{width:38px;height:38px}.rb.main{width:44px;height:44px}.pill{height:38px}
+#cap{min-height:34px;max-height:52px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -514,7 +538,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 29</p>
+<p class="ver">Version 30</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -1092,7 +1116,7 @@ var R=document.documentElement,app=document.querySelector('.app');if(!app)return
 var vv=window.visualViewport,H=Math.round((vv&&vv.height)||innerHeight),W=Math.round((vv&&vv.width)||innerWidth);
 R.style.setProperty('--H',H+'px');
 if(!app.clientHeight)return;
-var lo=16,hi=Math.max(16,Math.floor(Math.min(W*.92-20,500)/8)),best=lo;
+var lo=16,hi=Math.max(16,Math.floor(Math.min(W-40,500)/8)),best=lo;
 while(lo<=hi){var mid=(lo+hi)>>1;R.style.setProperty('--cell',mid+'px');
 if(app.scrollHeight<=app.clientHeight+1){best=mid;lo=mid+1;}else hi=mid-1;}
 R.style.setProperty('--cell',best+'px');}
@@ -1100,7 +1124,7 @@ R.style.setProperty('--cell',best+'px');}
 window.addEventListener('resize',q);window.addEventListener('orientationchange',function(){setTimeout(fit,250);});
 if(window.visualViewport)visualViewport.addEventListener('resize',q);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
-window.addEventListener('load',function(){fit();setTimeout(fit,500);setTimeout(fit,1500);});
+window.addEventListener('load',function(){fit();setTimeout(fit,500);setTimeout(fit,1500);});window.addEventListener('pageshow',q);document.addEventListener('visibilitychange',q);window.addEventListener('focus',q);
 var _sm=setMode;setMode=function(){var r=_sm.apply(this,arguments);fit();return r;};
 fit();})();
 
