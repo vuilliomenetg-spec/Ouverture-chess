@@ -522,6 +522,28 @@ body{height:var(--H,100dvh)}
 .an-act{display:flex;gap:10px;justify-content:center}
 #anbtn{animation:anp 1.8s ease-in-out infinite}@keyframes anp{50%{transform:scale(1.06)}}
 @media(max-height:700px){.an-ct .rb{width:38px;height:38px}.an-ct .rb.main{width:44px;height:44px}#an-card{font-size:13.5px}}
+/* ===== V33 : Knightmare parle ===== */
+.an-top>div{display:flex;gap:8px;align-items:center}
+.an-x,#an-vo,#an-bil{flex:none}
+#an-vo{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ln);background:rgba(var(--nv),.8);color:var(--ink);font-size:17px;cursor:pointer}
+#an-bil{height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--gold);background:rgba(var(--nv),.8);color:var(--gold);font-weight:700;font-size:14px;cursor:pointer}
+.an-row{display:flex;align-items:flex-end;gap:8px;width:100%}
+.an-av{width:64px;height:64px;object-fit:contain;flex:none;transform-origin:50% 90%}
+.an-av.talk{animation:anbob .26s ease-in-out infinite alternate}
+@keyframes anbob{from{transform:scale(1,1) rotate(-1deg)}to{transform:scale(1.04,.96) rotate(2deg)}}
+.an-bub{position:relative;flex:1;min-width:0;padding:8px 12px;border-radius:16px 16px 16px 4px;background:rgba(var(--nv),.9);border:1px solid rgba(217,190,138,.45);font-size:14.5px;line-height:1.4}
+.an-bub:before{content:"";position:absolute;left:-7px;bottom:10px;border:7px solid transparent;border-right-color:rgba(217,190,138,.45);border-left:0}
+.an-bub p{margin:4px 0 0}
+.an-quiet{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0}
+.an-lk{width:110px;height:110px;object-fit:contain;margin:0 auto 6px;display:block;animation:anbob .5s ease-in-out infinite alternate}
+.an-nk{width:90px;height:90px;object-fit:contain;display:block;margin:0 auto 4px}
+.an-hd{font-family:var(--serif);color:var(--gold);font-size:16px;margin:4px 0 0;text-align:center}
+.an-tb{display:flex;flex-direction:column;gap:6px}
+.an-tr{border:1px solid var(--c);border-radius:12px;padding:6px 10px;background:rgba(var(--nv),.7)}
+.an-th{display:flex;align-items:center;gap:8px;font-size:14px}.an-th i{width:10px;height:10px;border-radius:50%;background:var(--c)}.an-th span{flex:1}.an-th b{color:var(--c)}
+.an-tc{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.an-tc em{font-size:12px;color:var(--mute)}
+.an-cp{padding:3px 9px;border-radius:99px;border:1.5px solid var(--c);font-size:13px;cursor:pointer;background:rgba(255,255,255,.04)}
+.vsel{width:100%;margin-top:6px;padding:8px;border-radius:10px;background:rgba(var(--nv),.9);color:var(--ink);border:1px solid var(--ln);font-size:14px}
 </style>
 </head>
 <body>
@@ -580,7 +602,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 32</p>
+<p class="ver">Version 33</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -595,11 +617,11 @@ body{height:var(--H,100dvh)}
 <button class="thb" id="th-std" onclick="setTheme('std')"><span class="thp std"><i class="l"><span class="pw">♚&#xFE0E;</span></i><i class="d"><span class="pb">♞&#xFE0E;</span></i><i class="l"><span class="pb">♜&#xFE0E;</span></i><i class="d"><span class="pw">♙&#xFE0E;</span></i></span><b>Standard</b></button>
 <button class="thb" id="th-nm" onclick="setTheme('nm')"><span class="thp nm"><i class="l"><span class="pw">♚&#xFE0E;</span></i><i class="d"><span class="pb">♞&#xFE0E;</span></i><i class="l"><span class="pb">♜&#xFE0E;</span></i><i class="d"><span class="pw">♙&#xFE0E;</span></i></span><b>Nightmare</b></button>
 </div>
-<label class="srow"><span class="st"><b>Bruit des pièces</b><small>Le « toc » quand une pièce bouge</small></span><span class="sw"><input type="checkbox" id="s-snd" onchange="setOpt('snd',this.checked)"><i></i></span></label>
+<label class="srow"><span class="st"><b>Bruit des pièces</b><small>Le « toc » quand une pièce bouge</small></span><span class="sw"><input type="checkbox" id="s-snd" onchange="setOpt('snd',this.checked)"><i></i></span></label><label class="srow"><span class="st"><b>Voix du commentaire</b><small>Knightmare commente l'analyse à voix haute</small></span><span class="sw"><input type="checkbox" id="s-voice" onchange="voToggle()"><i></i></span></label><div style="padding:0 4px 8px"><select class="vsel" id="s-vsel" onchange="voSetName(this.value)"></select><button class="pill" style="margin-top:6px" onclick="voTest()">Tester la voix</button></div>
 </div>
 </div>
 <div class="sheet" id="ansheet"><div class="an-p">
-<div class="an-top"><b>Analyse de la partie</b><button class="an-x" onclick="anClose()" aria-label="Fermer">✕</button></div>
+<div class="an-top"><b>Analyse de la partie</b><div><button id="an-bil" onclick="anSum(false)" style="display:none">Bilan</button><button id="an-vo" onclick="voToggle()" aria-label="Voix">🔊</button><button class="an-x" onclick="anClose()" aria-label="Fermer">✕</button></div></div><img id="an-av0" alt="" style="display:none">
 <div id="an-load"></div>
 <div id="an-main" style="display:none">
 <div class="frame" id="abdw"><div id="abd" class="bd"></div></div>
@@ -1214,45 +1236,99 @@ var bv=-1e9,best=null,a=-1e9;for(var i=0;i<ms.length;i++){var v=-nega(applyM(st,
 function sameM(a,b){return a.f===b.f&&a.t===b.t&&(a.pr||'')===(b.pr||'');}
 function pcName(st,i){var p=st.b[i];return p?NMP[p.toUpperCase()]:'pièce';}
 function anCls(wl,r){if(r.tag==='ok')return 'th';if(wl<2)return 'ex';if(wl<5)return 'bo';if(wl<10)return 'im';if(wl<20)return 'er';return 'ga';}
-function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
-if(chk&&!legal(nb).length)return 'J\'aurais mis échec et mat tout de suite avec '+bs+' !';
-if(r.bv>90000)return 'Il y avait un mat forcé en jouant '+bs+'.';
-if(capb)return 'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.';
-if(bm.x===2||bm.x===3)return 'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.';
-if(chk)return 'J\'aurais joué '+bs+' avec échec.';
-if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.';
-return 'J\'aurais joué '+bs+' à la place.';}
+
+/* ---- textes : affichage (d) + voix (s) ---- */
+function nm(u){return ((u==='Q'||u==='R')?'la ':'le ')+NMP[u];}
+function anPos(u){return ((u==='Q'||u==='R')?'ta ':'ton ')+NMP[u];}
+function spSq(s){var m={b:'bé',c:'cé',d:'dé',f:'effe',g:'gé',h:'hache'};return (m[s[0]]||s[0])+' '+s[1];}
+function spMv(st,m){var u=st.b[m.f].toUpperCase();if(m.x===2)return 'faire le petit roque';if(m.x===3)return 'faire le grand roque';
+var capP=st.b[m.t]?st.b[m.t].toUpperCase():(m.x===1?'P':null),t=spSq(sqn(m.t)),s;
+if(capP)s='prendre '+nm(capP)+' en '+t+(u==='P'?' avec le pion':' avec '+nm(u));else s='jouer '+nm(u)+' en '+t;
+if(m.pr)s+=' et le promouvoir en dame';return s;}
+function anPick(a,r){return a[r.ply%a.length];}
+function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t),sp=spMv(st,bm),L='À ta place, j\'aurais choisi de ';
+if(chk&&!legal(nb).length)return {d:'J\'aurais mis échec et mat tout de suite avec '+bs+' !',s:'Il y avait échec et mat en un coup : il fallait '+sp+' !'};
+if(r.bv>90000)return {d:'Il y avait un mat forcé en jouant '+bs+'.',s:'Il y avait un mat forcé ! Il fallait '+sp+'.'};
+if(capb)return {d:'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.',s:L+sp+', pour gagner du matériel.'};
+if(bm.x===2||bm.x===3)return {d:'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.',s:L+sp+', pour mettre ton roi à l\'abri.'};
+if(chk)return {d:'J\'aurais joué '+bs+' avec échec.',s:L+sp+', avec échec.'};
+if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return {d:'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.',s:L+sp+', pour développer ton '+NMP[bp]+'.'};
+return {d:'J\'aurais joué '+bs+' à la place.',s:L+sp+'.'};}
 function anWhyB(r){var st=r.b,bm=r.best,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
 if(chk&&!legal(nb).length)return 'c\'est échec et mat.';if(r.bv>90000)return 'ce coup mène à un mat forcé.';
 if(capb)return 'il gagne le '+NMP[capb.toUpperCase()]+' adverse.';if(bm.x===2||bm.x===3)return 'il met ton roi à l\'abri.';if(chk)return 'il donne échec et garde l\'initiative.';
 if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'il développe ton '+NMP[bp]+' vers le centre.';return 'il garde ta position plus solide.';}
-function anText(r){var st=r.b,m=r.m,u=st.b[m.f].toUpperCase(),cap=st.b[m.t]||(m.x===1?(r.w?'p':'P'):null),aft=r.a,t='';
+var INTRO={ga:['Aïe ! Là, c\'est une gaffe.','Oh là là, là tu as lâché quelque chose.','Attention, grosse bourde !'],er:['Hmm, ce coup est une erreur.','Là, je ne te cache pas que c\'est une erreur.'],im:['Petite imprécision ici.','Pas tout à fait le meilleur coup.'],ex:['Joli coup !','Bien vu !','Ça, c\'est du beau jeu.']};
+function anText(r){var st=r.b,m=r.m,u=st.b[m.f].toUpperCase(),cap=st.b[m.t]||(m.x===1?(r.w?'p':'P'):null),aft=r.a;
 var mated=inChk(aft,aft.t)&&!legal(aft).length;
-if(mated)return 'Échec et mat ! Superbe finish.';
-if(r.cls==='th')return 'Coup de la théorie : tu suis l\'ouverture.'+(r.tag==='ok'?'':'');
-if(r.cls==='ex'||r.cls==='bo'){
-var s='';
-if(cap&&VAL[cap.toUpperCase()]>=300)s='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';
-else if(cap&&cap.toUpperCase()==='P')s='Tu prends un pion. ';
-else if(m.x===2||m.x===3)s='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';
-else if(inChk(aft,aft.t))s='Un échec bien placé. ';
-else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7))s='Développement naturel de ton '+NMP[u]+'. ';
-if(r.cls==='ex')return s+(sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.');
-return s+'Coup correct. '+(sameM(m,r.best)?'':'Un peu plus précis : '+r.bsan+'.');}
-// coups faibles
-var why='',rep=bestM(aft,{d:2,n:0,q:1});
+if(mated)return {d:'Échec et mat ! Superbe finish.',s:'Échec et mat ! Magnifique, bien joué !'};
+if(r.cls==='th')return {d:'Coup de la théorie : tu suis l\'ouverture.',s:'Tu suis bien la théorie de l\'ouverture.'};
+if(r.cls==='ex'||r.cls==='bo'){var d='',s='';
+if(cap&&VAL[cap.toUpperCase()]>=300){d='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';s='Bien vu, tu gagnes '+nm(cap.toUpperCase())+' !';}
+else if(cap&&cap.toUpperCase()==='P'){d='Tu prends un pion. ';s='Tu prends un pion.';}
+else if(m.x===2||m.x===3){d='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';s='Le roque ! Ton roi est à l\'abri, et ta tour entre en jeu.';}
+else if(inChk(aft,aft.t)){d='Un échec bien placé. ';s='Un échec bien placé.';}
+else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7)){d='Développement naturel de ton '+NMP[u]+'. ';s='Tu développes ton '+NMP[u]+', très naturel.';}
+if(r.cls==='ex'){var e=sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.';return {d:d+e,s:(s?s+' ':anPick(INTRO.ex,r)+' ')+(sameM(m,r.best)?'C\'est exactement ce que j\'aurais joué.':'')};}
+return {d:d+'Coup correct. '+(sameM(m,r.best)?'':'Un peu plus précis : '+r.bsan+'.'),s:s||'Coup correct.'};}
+var wd='',ws='',rep=bestM(aft,{d:2,n:0,q:1});
 if(rep){var n2=applyM(aft,rep),cp2=aft.b[rep.t]||(rep.x===1?'x':null);
-if(inChk(n2,n2.t)&&!legal(n2).length)why='Ce coup permet à l\'adversaire de te mater avec '+sanOf(aft,rep)+'. ';
-else if(cp2&&cp2!=='x'&&VAL[cp2.toUpperCase()]>=100){var sq=sqn(rep.t);why=(rep.t===m.t?'Ton '+NMP[u]+' peut être pris en '+sq:'Tu laisses ton '+NMP[cp2.toUpperCase()]+' en prise en '+sq)+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';}}
-if(!why){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50)why='Tu échanges une pièce plus forte contre une plus faible. ';else if(u==='Q'&&r.ply<12&&!cap)why='Sortir la dame trop tôt l\'expose aux attaques. ';else why='La position devient moins favorable. ';}
-return why+anBest(r);}
-function anStart(){an.tok++;var tk=an.tok;an.on=true;an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);
-var R=anRebuild();$('ansheet').className='sheet open';anFit();
+if(inChk(n2,n2.t)&&!legal(n2).length){wd='Ce coup permet à l\'adversaire de te mater avec '+sanOf(aft,rep)+'. ';ws='Ce coup permet à l\'adversaire de te mettre échec et mat. ';}
+else if(cp2&&cp2!=='x'&&VAL[cp2.toUpperCase()]>=100){var sq=sqn(rep.t),cu=cp2.toUpperCase();
+if(rep.t===m.t){wd='Ton '+NMP[u]+' peut être pris en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws=anPos(u)[0].toUpperCase()+anPos(u).slice(1)+' est en prise en '+spSq(sq)+'. L\'adversaire n\'a qu\'à le prendre. ';}
+else{wd='Tu laisses ton '+NMP[cu]+' en prise en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws='Tu laisses '+anPos(cu)+' en prise en '+spSq(sq)+'. ';}}}
+if(!wd){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50){wd='Tu échanges une pièce plus forte contre une plus faible. ';ws=wd;}else if(u==='Q'&&r.ply<12&&!cap){wd='Sortir la dame trop tôt l\'expose aux attaques. ';ws='Sortir la dame si tôt, c\'est risqué : elle sera attaquée. ';}else{wd='La position devient moins favorable. ';ws='Ta position devient moins confortable. ';}}
+var b=anBest(r);return {d:wd+b.d,s:anPick(INTRO[r.cls],r)+' '+ws+b.s};}
+/* ---- voix ---- */
+var VO={on:true,name:''};try{var _v=JSON.parse(localStorage.getItem('ouvertures-voix-v1')||'null');if(_v){VO.on=_v.on!==false;VO.name=_v.name||'';}}catch(e){}
+function voSave(){try{localStorage.setItem('ouvertures-voix-v1',JSON.stringify(VO));}catch(e){}}
+function voList(){try{return (speechSynthesis.getVoices()||[]).filter(function(v){return /^fr/i.test(v.lang)&&!/Grand(ma|pa)|Rocko|Sandy|Shelley|Reed|Flo\b|Eddy/i.test(v.name);});}catch(e){return [];}}
+function voScore(v){var n=v.name,s=0;if(/neural|natural|online|premium|enhanced|améliorée/i.test(n))s+=6;if(/google/i.test(n))s+=4;if(/thomas|mathieu|henri|claude|paul|antoine|rémy|remy|nicolas|daniel/i.test(n))s+=3;if(/fr[-_]FR/i.test(v.lang))s+=2;if(/compact|espeak/i.test(n))s-=4;if(v.localService===false)s+=1;return s;}
+function voPick(){var vs=voList();if(!vs.length)return null;if(VO.name){var c=vs.filter(function(v){return v.name===VO.name;})[0];if(c)return c;}return vs.slice().sort(function(a,b){return voScore(b)-voScore(a);})[0];}
+function voOk(){return !!(window.speechSynthesis&&window.SpeechSynthesisUtterance);}
+var voTk=0;
+function voStop(){voTk++;try{speechSynthesis.cancel();}catch(e){}var a=$('an-av');if(a)a.classList.remove('talk');}
+function voSay(text,done){voStop();var tk=voTk,fin=false;
+function end(){if(fin||tk!==voTk)return;fin=true;var a=$('an-av');if(a)a.classList.remove('talk');if(done)done();}
+if(!VO.on||!voOk()||!text){return false;}
+var parts=text.match(/[^.!?]+[.!?]*/g)||[text],v=voPick(),i=0,a=$('an-av');if(a)a.classList.add('talk');
+setTimeout(end,text.length*85+3500);
+function next(){if(tk!==voTk||fin)return;if(i>=parts.length){setTimeout(end,150);return;}
+var p=parts[i++].trim();if(!p){next();return;}var u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;
+var ex=/!\s*$/.test(p),q=/\?\s*$/.test(p);u.rate=Math.min(1.2,.97+.08*(an.spd-1));u.pitch=ex?1.06:(q?1.04:.98);u.volume=1;
+u.onend=function(){setTimeout(next,i<parts.length?140:0);};u.onerror=function(){setTimeout(next,0);};
+try{speechSynthesis.speak(u);}catch(e){end();}}
+next();return true;}
+function voToggle(){VO.on=!VO.on;voSave();if(!VO.on)voStop();anVoIcon();}
+function anVoIcon(){var b=$('an-vo');if(b)b.textContent=VO.on?'🔊':'🔇';var s=$('s-voice');if(s)s.checked=VO.on;}
+function voUI(){var sel=$('s-vsel');if(!sel)return;var vs=voList(),cur=voPick(),h='';vs.forEach(function(v){h+='<option value="'+v.name.replace(/"/g,'')+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+v.name+' ('+v.lang+')</option>';});
+sel.innerHTML=h||'<option>Voix du téléphone</option>';sel.disabled=!vs.length;$('s-voice').checked=VO.on;}
+function voSetName(n){VO.name=n;voSave();}
+function voTest(){var was=VO.on;VO.on=true;voSay('Salut ! C\'est Knightmare. Voilà à quoi je ressemble quand je commente ta partie.',function(){VO.on=was;});}
+if(window.speechSynthesis){try{speechSynthesis.addEventListener('voiceschanged',voUI);}catch(e){}}
+var _os=openSet;openSet=function(){_os.apply(this,arguments);voUI();};
+function anFit(){var W=innerWidth,H=window.visualViewport?visualViewport.height:innerHeight,c=Math.floor(Math.min(W-30,H-318,430)/8);c=Math.max(26,c);var e=$('abdw');if(e)e.style.setProperty('--cell',c+'px');}
+addEventListener('resize',function(){if(an.on)anFit();});
+function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
+for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
+pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
+h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
+return h;}
+
+function anSay(r,cb){return false;}
+function anImp(r){var st=r.b,m=r.m,cap=st.b[m.t]||(m.x===1?'p':null),aft=r.a,mine=(r.w?'w':'b')===O().s,cv=cap?VAL[cap.toUpperCase()]:0,chk=inChk(aft,aft.t);
+if(!mine)return cv>=300||chk;
+if(r.cls==='im'||r.cls==='er'||r.cls==='ga')return true;
+if(r.cls==='ex')return cv>=300||chk||m.x===2||m.x===3;
+return r.tag==='bad';}
+function anStart(){an.tok++;var tk=an.tok;an.on=true;an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);voStop();
+var R=anRebuild();$('ansheet').className='sheet open';anFit();anVoIcon();$('an-bil').style.display='none';
+$('an-av0').src=$('kimg').src;
 $('an-load').style.display='';$('an-main').style.display='none';$('an-sum').style.display='none';
 if(!R){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Impossible de relire cette partie.</p>';return;}
 var uc=O().s,us=R.filter(function(r){return (r.w?'w':'b')===uc;});
 if(us.length<2){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Partie trop courte pour être analysée.</p>';return;}
-$('an-load').innerHTML='<p class="an-lt">Je relis ta partie…</p><div class="an-pg"><i id="an-pi"></i></div><p class="an-ls" id="an-ls">Coup 0 / '+us.length+'</p>';
+$('an-load').innerHTML='<img class="an-lk" src="'+$('kimg').src+'" alt=""><p class="an-lt">Je relis ta partie…</p><div class="an-pg"><i id="an-pi"></i></div><p class="an-ls" id="an-ls">Coup 0 / '+us.length+'</p>';
 var i=0,accs=[];
 function step(){if(tk!==an.tok)return;
 if(i>=R.length){anFinish(R,accs);return;}
@@ -1266,7 +1342,7 @@ if(sameM(r.m,res.m))r.pv=res.v;else r.pv=-nega(r.a,d-1,-1e9,1e9,1);
 var wb=wpc(r.bv),wa=wpc(r.pv),wl=Math.max(0,wb-wa);r.wl=wl;
 r.acc=wl<=0?100:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wl)-3.1669));
 r.cls=anCls(wl,r);if(r.cls==='th')r.acc=100;
-r.txt=anText(r);if(r.tag==='bad'&&g.dev)r.txt+=' '+g.dev;
+var t=anText(r);r.txt=t.d;r.say=t.s;if(r.tag==='bad'&&g.dev){r.txt+=' '+g.dev;r.say+=' Tu quittes ici la théorie de l\'ouverture.';}
 if(r.cls==='im'||r.cls==='er'||r.cls==='ga'){r.alt=applyM(r.b,r.best);}
 accs.push(r);setTimeout(step,0);}
 setTimeout(step,30);}
@@ -1275,61 +1351,78 @@ var cnt={th:0,ex:0,bo:0,im:0,er:0,ga:0},worst=null,bestm=null;
 U.forEach(function(r){cnt[r.cls]++;if((r.cls==='er'||r.cls==='ga')&&(!worst||r.wl>worst.wl))worst=r;
 var st=r.b,cp=st.b[r.m.t],val=cp?VAL[cp.toUpperCase()]:0;if(r.cls==='ex'&&(val>=300||inChk(r.a,r.a.t))&&(!bestm||val>bestm.val))bestm={r:r,val:val};});
 var note=acc/5-1.2*cnt.ga-.6*cnt.er-.2*cnt.im;var o=O();var won=g.over==='mat'&&g.st.t!==o.s,lost=g.over==='mat'&&!won;note+=won?.5:(lost?-.5:0);note=Math.max(0,Math.min(20,Math.round(note*2)/2));
-var res=g.over==='mat'?(g.st.t!==o.s?'Victoire par mat':'Défaite par mat'):'Partie nulle';
+var res=g.over==='mat'?(won?'Victoire par mat':'Défaite par mat'):'Partie nulle';
 var vd=note>=18?'Partie magistrale':note>=16?'Très belle partie':note>=14?'Bonne partie':note>=12?'Partie correcte':note>=10?'Partie moyenne':note>=7?'À retravailler':'Partie à oublier';
 var tips=[];if(cnt.ga>0)tips.push('Avant chaque coup, vérifie si une de tes pièces est en prise ou si l\'adversaire menace quelque chose.');
-if(cnt.er+cnt.im>=3)tips.push('Prends 10 secondes de plus sur les coups importants : compare au moins deux candidats.');
+if(cnt.er+cnt.im>=3)tips.push('Prends dix secondes de plus sur les coups importants : compare au moins deux candidats.');
 if(U.some(function(r){return r.ply<12&&(r.cls==='er'||r.cls==='ga');}))tips.push('Les erreurs viennent tôt : retravaille la théorie de l\'ouverture en mode Apprendre.');
 if(!tips.length)tips.push('Continue comme ça ! Essaie un niveau d\'adversaire plus élevé.');
+R.forEach(function(r){r.imp=anImp(r);});
 an.S=R;an.U=U;an.sum={acc:acc,note:note,cnt:cnt,worst:worst,best:bestm?bestm.r:null,res:res,vd:vd,tips:tips,n:U.length};
-$('an-load').style.display='none';$('an-main').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
-anPlayBtn();an.tm=setTimeout(anNext,900);}
-function anFit(){var W=innerWidth,H=window.visualViewport?visualViewport.height:innerHeight,c=Math.floor(Math.min(W-30,H-318,430)/8);c=Math.max(26,c);var e=$('abdw');if(e)e.style.setProperty('--cell',c+'px');}
-addEventListener('resize',function(){if(an.on)anFit();});
-function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
-for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
-pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
-h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
-return h;}
+$('an-load').style.display='none';$('an-main').style.display='';$('an-bil').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
+anPlayBtn();anSchedule(null);}
+function anIntro(){return 'Salut, c\'est Knightmare ! On regarde ta partie ensemble. Je ne te dis que l\'essentiel : les beaux coups, et surtout ce que j\'aurais joué quand ça coince.';}
+/* planifie la suite : attend la fin de la voix pour les coups commentés */
+function anSchedule(r,mode){clearTimeout(an.tm);if(!an.on||!an.auto)return;var tk=an.tok,go=function(){if(tk===an.tok&&an.auto)an.tm=setTimeout(anNext,380/an.spd);};
+var txt=!r?anIntro():(mode==='alt'?'':(r.imp?r.say:''));
+if(txt&&VO.on&&voOk()){voSay(txt,go);return;}
+var d;if(!r)d=2600;else if(mode==='alt')d=2400;else if(!r.imp)d=((r.w?'w':'b')===O().s?520:380);else d=(r.cls==='im'||r.cls==='er'||r.cls==='ga')?3400:2300;
+an.tm=setTimeout(anNext,d/an.spd);}
+function anAvatar(){return '<img id="an-av" class="an-av" src="'+$('an-av0').src+'" alt="Knightmare">';}
+function anBub(h){return '<div class="an-row">'+anAvatar()+'<div class="an-bub">'+h+'</div></div>';}
 function anDraw(){var S=an.S,flip=O().s==='b',r=an.p>=0?S[an.p]:null,st,hl=[],hc='hl',card='',u=r&&(r.w?'w':'b')===O().s;
-if(!r){st=newSt();card='<div class="an-bd"><b>Position de départ</b></div><p>Je déroule ta partie à vive allure et je commente chacun de tes coups.</p>';}
-else if(an.alt&&r.alt){st=r.alt;hl=[sqn(r.best.f),sqn(r.best.t)];hc='hlg';card='<div class="an-bd"><span class="an-b" style="background:#7ee08a">Ma variante</span> <b>'+r.bsan+'</b></div><p>Voilà ce que j\'aurais joué à ta place : '+anWhyB(r)+'</p>';}
+if(!r){st=newSt();card=anBub('<div class="an-bd"><b>Knightmare</b></div><p>Salut ! Je déroule ta partie à vive allure et je ne commente que les coups qui comptent.</p>');}
+else if(an.alt&&r.alt){st=r.alt;hl=[sqn(r.best.f),sqn(r.best.t)];hc='hlg';card=anBub('<div class="an-bd"><span class="an-b" style="background:#7ee08a">Ma variante</span> <b>'+r.bsan+'</b></div><p>Voilà ce que j\'aurais joué à ta place : '+anWhyB(r)+'</p>');}
 else{st=r.a;hl=[sqn(r.m.f),sqn(r.m.t)];if(r.m.x===2)hl.push(sqn(r.m.t+1),sqn(r.m.t-1));if(r.m.x===3)hl.push(sqn(r.m.t-2),sqn(r.m.t+1));
-var mn=(r.ply>>1)+1,nm=mn+(r.w?'. ':'… ')+r.san;
-if(u){var c=ANC[r.cls];if(r.cls==='im'||r.cls==='er'||r.cls==='ga')hc='hlr';card='<div class="an-bd"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm+'</b></div><p>'+r.txt+'</p>';}
+var mn=(r.ply>>1)+1,nm2=mn+(r.w?'. ':'… ')+r.san;
+if(u){var c=ANC[r.cls];if(r.cls==='im'||r.cls==='er'||r.cls==='ga')hc='hlr';
+if(r.imp)card=anBub('<div class="an-bd"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm2+'</b></div><p>'+r.txt+'</p>');
+else card='<div class="an-quiet"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm2+'</b> <span>— rien de spécial à signaler.</span></div>';}
 else{var cp=r.b.b[r.m.t],ex='';if(cp)ex=' Il prend ton '+NMP[cp.toUpperCase()]+'.';else if(r.m.x===1)ex=' Il prend ton pion en passant.';if(inChk(r.a,r.a.t))ex+=legal(r.a).length?' Échec !':' Échec et mat !';
-card='<div class="an-bd"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm+'</b></div><p>L\'adversaire joue '+r.san+'.'+ex+'</p>';}}
+if(r.imp)card=anBub('<div class="an-bd"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm2+'</b></div><p>L\'adversaire joue '+r.san+'.'+ex+'</p>');
+else card='<div class="an-quiet"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm2+'</b></div>';}}
 $('abd').innerHTML=anSq(st,hl,hc,flip);$('an-card').innerHTML=card;
 var m='';an.S.forEach(function(x,j){var c=(x.w?'w':'b')===O().s&&x.cls?' c-'+x.cls:'';m+='<span class="mv'+c+(j===an.p?' on':'')+'" onclick="anGo('+j+')">'+(x.w?((x.ply>>1)+1)+'.':'')+x.san+'</span> ';});
 var ml=$('an-ml');ml.innerHTML=m;var on=ml.querySelector('.on');if(on)ml.scrollLeft=on.offsetLeft-ml.clientWidth/2;
 $('an-var').style.display=(r&&r.alt)?'':'none';$('an-var').firstChild.nodeValue=an.alt?'Ma partie':'Ma variante';}
 function anPlayBtn(){$('an-pp').innerHTML=an.auto?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 4l12 8-12 8z"/></svg>';$('an-sp').textContent='×'+an.spd;}
-function anDelay(r){var d;if(!r)d=800;else{var u=(r.w?'w':'b')===O().s;if(!u)d=800;else if(r.cls==='im'||r.cls==='er'||r.cls==='ga')d=2600;else if(r.cls==='ex')d=1900;else d=1400;}return d/an.spd;}
 function anNext(){clearTimeout(an.tm);if(!an.on||!an.auto)return;var r=an.p>=0?an.S[an.p]:null;
-if(r&&r.alt&&!an.alt){an.alt=true;anDraw();an.tm=setTimeout(anNext,2800/an.spd);return;}
-an.alt=false;if(an.p>=an.S.length-1){an.auto=false;anPlayBtn();anSum();return;}
-an.p++;anDraw();an.tm=setTimeout(anNext,anDelay(an.S[an.p]));}
-function anGo(j){clearTimeout(an.tm);an.auto=false;anPlayBtn();an.alt=false;an.p=Math.max(-1,Math.min(an.S.length-1,j));anHideSum();anDraw();}
-function anStep(d){clearTimeout(an.tm);an.auto=false;anPlayBtn();anHideSum();
-if(d>0){var r=an.p>=0?an.S[an.p]:null;if(r&&r.alt&&!an.alt){an.alt=true;anDraw();return;}an.alt=false;if(an.p>=an.S.length-1){anSum();return;}an.p++;anDraw();}
-else{if(an.alt){an.alt=false;anDraw();return;}if(an.p>=0){an.p--;anDraw();}}}
-function anToggle(){clearTimeout(an.tm);if(an.auto){an.auto=false;anPlayBtn();return;}anHideSum();if(an.p>=an.S.length-1&&!an.alt){an.p=-1;}an.auto=true;anPlayBtn();an.tm=setTimeout(anNext,300);}
+if(r&&r.alt&&!an.alt){an.alt=true;anDraw();anSchedule(r,'alt');return;}
+an.alt=false;if(an.p>=an.S.length-1){an.auto=false;anPlayBtn();anSum(true);return;}
+an.p++;anDraw();anSchedule(an.S[an.p]);}
+function anManualSay(){voStop();var r=an.p>=0?an.S[an.p]:null;if(r&&r.imp&&!an.alt&&VO.on&&voOk())voSay(r.say,null);}
+function anGo(j,say){clearTimeout(an.tm);voStop();an.auto=false;anPlayBtn();an.alt=false;an.p=Math.max(-1,Math.min(an.S.length-1,j));anHideSum();anDraw();if(say!==false)anManualSay();}
+function anStep(d){clearTimeout(an.tm);voStop();an.auto=false;anPlayBtn();anHideSum();
+if(d>0){var r=an.p>=0?an.S[an.p]:null;if(r&&r.alt&&!an.alt){an.alt=true;anDraw();return;}an.alt=false;if(an.p>=an.S.length-1){anSum(false);return;}an.p++;anDraw();anManualSay();}
+else{if(an.alt){an.alt=false;anDraw();anManualSay();return;}if(an.p>=0){an.p--;anDraw();anManualSay();}}}
+function anToggle(){clearTimeout(an.tm);if(an.auto){an.auto=false;voStop();anPlayBtn();return;}anHideSum();if(an.p>=an.S.length-1&&!an.alt){an.p=-1;anDraw();}an.auto=true;anPlayBtn();var r=an.p>=0?an.S[an.p]:null;an.tm=setTimeout(anNext,200);}
 function anSpeed(){an.spd=an.spd>=3?1:an.spd+1;anPlayBtn();}
-function anAlt(){clearTimeout(an.tm);an.auto=false;anPlayBtn();an.alt=!an.alt;anDraw();}
+function anAlt(){clearTimeout(an.tm);voStop();an.auto=false;anPlayBtn();an.alt=!an.alt;anDraw();}
 function anHideSum(){$('an-sum').style.display='none';$('an-main').style.display='';}
-function anSum(){var s=an.sum;if(!s)return;var C=s.cnt,h='';
-h+='<div class="an-note"><div class="an-nn"><b>'+(s.note%1?s.note.toFixed(1).replace('.',','):s.note)+'</b><span>/20</span></div><div class="an-nv">'+s.vd+'</div><div class="an-ns">'+s.res+' · précision '+Math.round(s.acc)+' %</div></div>';
-h+='<div class="an-ch">';['ex','bo','th','im','er','ga'].forEach(function(k){if(!C[k])return;h+='<span style="border-color:'+ANC[k][1]+'"><i style="background:'+ANC[k][1]+'"></i>'+C[k]+' '+ANC[k][0].toLowerCase()+(C[k]>1&&k!=='th'?'s':'')+'</span>';});h+='</div>';
-if(s.best)h+='<div class="an-kp" onclick="anJump('+s.best.ply+')"><b>👍 Ton meilleur moment</b><span>'+((s.best.ply>>1)+1)+(s.best.w?'. ':'… ')+s.best.san+' — '+s.best.txt.split('. ')[0]+'.</span></div>';
+function anSum(speak){var s=an.sum;if(!s)return;var C=s.cnt,h='';voStop();
+h+='<div class="an-note">'+'<img class="an-nk" src="'+$('an-av0').src+'" alt="">'+'<div class="an-nn"><b>'+(s.note%1?s.note.toFixed(1).replace('.',','):s.note)+'</b><span>/20</span></div><div class="an-nv">'+s.vd+'</div><div class="an-ns">'+s.res+' · précision '+Math.round(s.acc)+' %</div></div>';
+var rows=[['ex','Excellents'],['bo','Bons coups'],['th','Théorie'],['im','Imprécisions'],['er','Erreurs'],['ga','Gaffes']];
+h+='<p class="an-hd">Récapitulatif — touche un coup pour le revoir</p><div class="an-tb">';
+rows.forEach(function(rw){var k=rw[0],list=an.U.filter(function(r){return r.cls===k;});if(!list.length&&k==='th')return;
+h+='<div class="an-tr" style="--c:'+ANC[k][1]+'"><div class="an-th"><i></i><span>'+rw[1]+'</span><b>'+list.length+'</b></div><div class="an-tc">';
+if(!list.length)h+='<em>aucun</em>';list.forEach(function(r){h+='<span class="an-cp" onclick="anJump('+r.ply+')">'+((r.ply>>1)+1)+(r.w?'.':'…')+r.san+'</span>';});h+='</div></div>';});
+h+='</div>';
 if(s.worst)h+='<div class="an-kp bad" onclick="anJump('+s.worst.ply+')"><b>⚠ Ton moment le plus coûteux</b><span>'+((s.worst.ply>>1)+1)+(s.worst.w?'. ':'… ')+s.worst.san+' ('+ANC[s.worst.cls][0].toLowerCase()+') — j\'aurais joué '+s.worst.bsan+'.</span></div>';
-h+='<div class="an-tip"><b>Conseil</b>'+s.tips.map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>';
+h+='<div class="an-tip"><b>Mon conseil</b>'+s.tips.map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>';
 h+='<p class="an-fn">Analyse réalisée par le moteur de Knightmare (3 à 4 coups d\'avance) : elle peut passer à côté de plans plus profonds.</p>';
 h+='<div class="an-act"><button class="pill" onclick="anReplay()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Revoir</button><button class="pill" onclick="anClose()">Fermer</button></div>';
-$('an-sum').innerHTML=h;$('an-main').style.display='none';$('an-sum').style.display='';}
-function anJump(p){anHideSum();anGo(p);}
-function anReplay(){anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();clearTimeout(an.tm);an.tm=setTimeout(anNext,500);}
-function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);$('ansheet').className='sheet';}
+$('an-sum').innerHTML=h;$('an-main').style.display='none';$('an-sum').style.display='';$('an-sum').scrollTop=0;
+if(speak&&VO.on&&voOk()){var n=s.note%1?String(s.note).replace('.',' virgule '):s.note;voSay('Voilà, ta note : '+n+' sur 20. '+s.vd+'. '+s.tips[0],null);var a=$('an-nk');}}
+function anJump(p){anGo(p,true);}
+function anReplay(){voStop();anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();anSchedule(null);}
+function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);voStop();$('ansheet').className='sheet';}
 function anOpen(){if(!g||!g.over||g.hist.length<4)return;anStart();}
+
+function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
+for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
+pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
+h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
+return h;}
 
 </script>
 </body>
