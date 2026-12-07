@@ -482,6 +482,46 @@ body{height:var(--H,100dvh)}
 }
 #tb .kn{height:132px;width:80px;aspect-ratio:auto;margin-top:0}
 @media(max-height:700px){#tb .kn{height:104px;width:62px}}
+/* ===== V32 : analyse ===== */
+#ansheet{z-index:75;background:radial-gradient(ellipse at 50% 0,var(--sh2),var(--sh1) 70%)}
+.an-p{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));overflow:hidden}
+.an-top{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;flex:none}
+.an-top b{font-family:var(--serif);font-size:19px;color:var(--gold)}
+.an-x{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ln);background:rgba(var(--nv),.8);color:var(--ink);font-size:20px;line-height:1;cursor:pointer}
+#an-load{margin:auto;text-align:center;width:min(80vw,320px)}
+.an-lt{font-family:var(--serif);font-size:21px;color:var(--gold);margin:0 0 14px}
+.an-pg{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.an-pg i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#B8975A,#F6EBCB);transition:width .2s}
+.an-ls{font-size:14px;color:var(--mute)}
+#an-main{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:520px;flex:1;min-height:0}
+#abdw{flex:none}
+#an-card{width:100%;flex:1;min-height:0;overflow-y:auto;padding:8px 12px;border-radius:16px;border:1px solid rgba(217,190,138,.28);background:rgba(var(--nv),.78);font-size:14.5px;line-height:1.4}
+#an-card p{margin:5px 0 0}
+.an-bd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.an-bd b{font-family:var(--serif);font-size:18px;color:var(--gold)}
+.an-b{display:inline-block;padding:2px 10px;border-radius:99px;color:#1a1608;font-weight:800;font-size:13px}
+#an-ml{width:100%;white-space:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;line-height:1.8;position:relative}
+#an-ml::-webkit-scrollbar{display:none}
+#an-ml .mv{cursor:pointer;font-size:13px}
+#an-ml .c-ex{border-color:#7ee08a}#an-ml .c-bo{border-color:#b9ec9b66}#an-ml .c-th{border-color:#8fb6ff}#an-ml .c-im{border-color:#f0d56a}#an-ml .c-er{border-color:#f2a35e}#an-ml .c-ga{border-color:#f06a5a;background:#f06a5a33}
+.an-ct{display:flex;align-items:center;justify-content:center;gap:10px;flex:none}
+.an-ct .rb{width:42px;height:42px}.an-ct .rb.main{width:50px;height:50px}
+.an-ct .pill{height:38px;font-size:14px;padding:0 14px}
+#abd .sq.hlr{background:#e0584a!important}#abd .sq.hlg{background:#6fcf7a!important}#abd .sq.hl{background:var(--lhl)}
+#abd .sq.d.hl{background:var(--dhl)}
+#an-sum{width:100%;max-width:520px;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.an-note{text-align:center;padding:10px 0 2px}
+.an-nn{display:inline-flex;align-items:baseline;gap:4px;padding:10px 26px;border-radius:24px;border:2px solid var(--gold);background:rgba(var(--nv),.8);box-shadow:0 0 24px rgba(217,190,138,.35)}
+.an-nn b{font-family:var(--serif);font-size:56px;line-height:1;color:var(--gold)}.an-nn span{font-size:22px;color:var(--mute)}
+.an-nv{font-family:var(--serif);font-size:22px;margin-top:8px}.an-ns{font-size:14px;color:var(--mute);margin-top:2px}
+.an-ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.an-ch span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;border:1.5px solid;font-size:13px}.an-ch i{width:9px;height:9px;border-radius:50%}
+.an-kp{padding:8px 12px;border-radius:14px;border:1px solid rgba(143,209,106,.5);background:rgba(var(--nv),.7);font-size:14px;line-height:1.4;cursor:pointer}
+.an-kp.bad{border-color:rgba(240,106,90,.55)}.an-kp b{display:block;font-size:13px;color:var(--gold)}
+.an-tip{padding:8px 12px;border-radius:14px;background:rgba(var(--nv),.7);font-size:14px}.an-tip b{color:var(--gold);font-size:13px}.an-tip p{margin:3px 0 0}
+.an-fn{font-size:12px;color:var(--mute);text-align:center;margin:0}
+.an-act{display:flex;gap:10px;justify-content:center}
+#anbtn{animation:anp 1.8s ease-in-out infinite}@keyframes anp{50%{transform:scale(1.06)}}
+@media(max-height:700px){.an-ct .rb{width:38px;height:38px}.an-ct .rb.main{width:44px;height:44px}#an-card{font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -521,7 +561,7 @@ body{height:var(--H,100dvh)}
 <button class="rb" onclick="restart()" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg></button>
 </div>
 <div id="c-game" class="ctr" style="display:none">
-<button class="pill" onclick="newGame()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Nouvelle partie</button>
+<button class="pill" id="anbtn" onclick="anOpen()" style="display:none"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Analyse</button><button class="pill" onclick="newGame()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Nouvelle partie</button>
 </div>
 <div id="ml"></div>
 </div>
@@ -540,7 +580,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 31</p>
+<p class="ver">Version 32</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -558,6 +598,22 @@ body{height:var(--H,100dvh)}
 <label class="srow"><span class="st"><b>Bruit des pièces</b><small>Le « toc » quand une pièce bouge</small></span><span class="sw"><input type="checkbox" id="s-snd" onchange="setOpt('snd',this.checked)"><i></i></span></label>
 </div>
 </div>
+<div class="sheet" id="ansheet"><div class="an-p">
+<div class="an-top"><b>Analyse de la partie</b><button class="an-x" onclick="anClose()" aria-label="Fermer">✕</button></div>
+<div id="an-load"></div>
+<div id="an-main" style="display:none">
+<div class="frame" id="abdw"><div id="abd" class="bd"></div></div>
+<div id="an-card"></div>
+<div id="an-ml"></div>
+<div class="an-ct">
+<button class="rb" onclick="anStep(-1)" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="rb main" id="an-pp" onclick="anToggle()" aria-label="Lecture / pause"></button>
+<button class="rb" onclick="anStep(1)" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button class="pill" id="an-var" onclick="anAlt()" style="display:none">Ma variante</button>
+<button class="pill" onclick="anSpeed()" aria-label="Vitesse"><span id="an-sp">×1</span></button>
+</div></div>
+<div id="an-sum" style="display:none"></div>
+</div></div>
 <div class="sheet" id="lsheet">
 <div class="sh-back" onclick="closeLv()"></div>
 <div class="sh-body">
@@ -966,7 +1022,7 @@ cap+='<div style="font-size:13px;color:var(--mute)">≈ '+lv.e+' Elo · Bilan '+
 $('cap').innerHTML=cap;$('cap').scrollTop=0;
 var m='';g.hist.forEach(function(k,j){m+='<span class="mv'+(k.tag==='ok'?' gok':(k.tag==='bad'?' gbad':''))+(j===g.hist.length-1?' on':'')+'">'+(j%2===0?(j/2+1)+'.':'')+k.n+'</span> ';});
 $('ml').innerHTML=m;$('ml').scrollLeft=$('ml').scrollWidth;
-$('info').textContent=o.d+(av!==null?' — Parties libres : moyenne '+av+' %.':'');L={cur:cur,mode:mode,idx:-1};gSave();}
+$('info').textContent=o.d+(av!==null?' — Parties libres : moyenne '+av+' %.':'');L={cur:cur,mode:mode,idx:-1};gSave();var ab=$('anbtn');if(ab)ab.style.display=(g.over&&g.hist.length>=4)?'':'none';}
 loadP();
 
 var BK='ouvertures-bilan-v1',B={t:{w:0,d:0,l:0},o:{}},SK='ouvertures-partie-en-cours-v1';
@@ -1134,6 +1190,147 @@ document.getElementById('cb').src=document.getElementById('cf').src;(function(){
 if('serviceWorker' in navigator){var hadSW=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.addEventListener('controllerchange',function(){if(hadSW&&!window.__rl){window.__rl=1;location.reload();}});
 window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').then(function(r){r.update();}).catch(function(){});});}
+/* ===== V32 : analyse détaillée de la partie ===== */
+var FRP={K:'R',Q:'D',R:'T',B:'F',N:'C'},NMP={P:'pion',N:'cavalier',B:'fou',R:'tour',Q:'dame',K:'roi'};
+var ANC={th:['Théorie','#8fb6ff'],ex:['Excellent','#7ee08a'],bo:['Bon coup','#b9ec9b'],im:['Imprécision','#f0d56a'],er:['Erreur','#f2a35e'],ga:['Gaffe','#f06a5a']};
+var an={on:false,tok:0,S:[],p:-1,alt:false,auto:true,spd:1,tm:0,sum:null};
+function sanOf(st,m){var p=st.b[m.f],u=p.toUpperCase(),s='';
+if(m.x===2)s='O-O';else if(m.x===3)s='O-O-O';
+else{var cap=st.b[m.t]||m.x===1;
+if(u==='P'){if(cap)s=sqn(m.f)[0]+'x';s+=sqn(m.t);if(m.pr)s+='='+FRP[m.pr.toUpperCase()];}
+else{s=FRP[u];var amb=legal(st).filter(function(o){return o.f!==m.f&&o.t===m.t&&st.b[o.f]===p;});
+if(amb.length){var sf=amb.some(function(o){return (o.f&7)===(m.f&7);}),sr=amb.some(function(o){return (o.f>>3)===(m.f>>3);});s+=!sf?sqn(m.f)[0]:(!sr?sqn(m.f)[1]:sqn(m.f));}
+if(cap)s+='x';s+=sqn(m.t);}}
+var ns=applyM(st,m);if(inChk(ns,ns.t))s+=legal(ns).length?'+':'#';return s;}
+function anRebuild(){var st=newSt(),out=[];
+for(var i=0;i<g.hist.length;i++){var mm=/^([a-h][1-8])-([a-h][1-8])(?:=([QRBNqrbn]))?$/.exec(g.hist[i].n);if(!mm)return null;
+var f=sqi(mm[1]),t=sqi(mm[2]),pr=mm[3]?mm[3].toUpperCase():null,m=null;
+legal(st).forEach(function(x){if(!m&&x.f===f&&x.t===t&&(!pr||(x.pr&&x.pr.toUpperCase()===pr)))m=x;});if(!m)return null;
+var ns=applyM(st,m);out.push({b:st,a:ns,m:m,san:sanOf(st,m),w:st.t==='w',tag:g.hist[i].tag,ply:i});st=ns;}
+return out;}
+function wpc(cp){cp=Math.max(-1000,Math.min(1000,cp));return 50+50*(2/(1+Math.exp(-0.00368208*cp))-1);}
+function anRoot(st,d){var ms=legal(st);ms.sort(function(m,n){return (st.b[n.t]?VAL[st.b[n.t].toUpperCase()]:0)-(st.b[m.t]?VAL[st.b[m.t].toUpperCase()]:0);});
+var bv=-1e9,best=null,a=-1e9;for(var i=0;i<ms.length;i++){var v=-nega(applyM(st,ms[i]),d-1,-1e9,-a,1);if(v>bv){bv=v;best=ms[i];}if(v>a)a=v;}return {m:best,v:bv};}
+function sameM(a,b){return a.f===b.f&&a.t===b.t&&(a.pr||'')===(b.pr||'');}
+function pcName(st,i){var p=st.b[i];return p?NMP[p.toUpperCase()]:'pièce';}
+function anCls(wl,r){if(r.tag==='ok')return 'th';if(wl<2)return 'ex';if(wl<5)return 'bo';if(wl<10)return 'im';if(wl<20)return 'er';return 'ga';}
+function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
+if(chk&&!legal(nb).length)return 'J\'aurais mis échec et mat tout de suite avec '+bs+' !';
+if(r.bv>90000)return 'Il y avait un mat forcé en jouant '+bs+'.';
+if(capb)return 'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.';
+if(bm.x===2||bm.x===3)return 'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.';
+if(chk)return 'J\'aurais joué '+bs+' avec échec.';
+if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.';
+return 'J\'aurais joué '+bs+' à la place.';}
+function anWhyB(r){var st=r.b,bm=r.best,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
+if(chk&&!legal(nb).length)return 'c\'est échec et mat.';if(r.bv>90000)return 'ce coup mène à un mat forcé.';
+if(capb)return 'il gagne le '+NMP[capb.toUpperCase()]+' adverse.';if(bm.x===2||bm.x===3)return 'il met ton roi à l\'abri.';if(chk)return 'il donne échec et garde l\'initiative.';
+if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'il développe ton '+NMP[bp]+' vers le centre.';return 'il garde ta position plus solide.';}
+function anText(r){var st=r.b,m=r.m,u=st.b[m.f].toUpperCase(),cap=st.b[m.t]||(m.x===1?(r.w?'p':'P'):null),aft=r.a,t='';
+var mated=inChk(aft,aft.t)&&!legal(aft).length;
+if(mated)return 'Échec et mat ! Superbe finish.';
+if(r.cls==='th')return 'Coup de la théorie : tu suis l\'ouverture.'+(r.tag==='ok'?'':'');
+if(r.cls==='ex'||r.cls==='bo'){
+var s='';
+if(cap&&VAL[cap.toUpperCase()]>=300)s='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';
+else if(cap&&cap.toUpperCase()==='P')s='Tu prends un pion. ';
+else if(m.x===2||m.x===3)s='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';
+else if(inChk(aft,aft.t))s='Un échec bien placé. ';
+else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7))s='Développement naturel de ton '+NMP[u]+'. ';
+if(r.cls==='ex')return s+(sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.');
+return s+'Coup correct. '+(sameM(m,r.best)?'':'Un peu plus précis : '+r.bsan+'.');}
+// coups faibles
+var why='',rep=bestM(aft,{d:2,n:0,q:1});
+if(rep){var n2=applyM(aft,rep),cp2=aft.b[rep.t]||(rep.x===1?'x':null);
+if(inChk(n2,n2.t)&&!legal(n2).length)why='Ce coup permet à l\'adversaire de te mater avec '+sanOf(aft,rep)+'. ';
+else if(cp2&&cp2!=='x'&&VAL[cp2.toUpperCase()]>=100){var sq=sqn(rep.t);why=(rep.t===m.t?'Ton '+NMP[u]+' peut être pris en '+sq:'Tu laisses ton '+NMP[cp2.toUpperCase()]+' en prise en '+sq)+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';}}
+if(!why){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50)why='Tu échanges une pièce plus forte contre une plus faible. ';else if(u==='Q'&&r.ply<12&&!cap)why='Sortir la dame trop tôt l\'expose aux attaques. ';else why='La position devient moins favorable. ';}
+return why+anBest(r);}
+function anStart(){an.tok++;var tk=an.tok;an.on=true;an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);
+var R=anRebuild();$('ansheet').className='sheet open';anFit();
+$('an-load').style.display='';$('an-main').style.display='none';$('an-sum').style.display='none';
+if(!R){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Impossible de relire cette partie.</p>';return;}
+var uc=O().s,us=R.filter(function(r){return (r.w?'w':'b')===uc;});
+if(us.length<2){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Partie trop courte pour être analysée.</p>';return;}
+$('an-load').innerHTML='<p class="an-lt">Je relis ta partie…</p><div class="an-pg"><i id="an-pi"></i></div><p class="an-ls" id="an-ls">Coup 0 / '+us.length+'</p>';
+var i=0,accs=[];
+function step(){if(tk!==an.tok)return;
+if(i>=R.length){anFinish(R,accs);return;}
+var r=R[i];i++;
+if((r.w?'w':'b')!==uc){setTimeout(step,0);return;}
+var done=R.filter(function(x,j){return j<i&&(x.w?'w':'b')===uc;}).length;
+$('an-pi').style.width=Math.round(100*done/us.length)+'%';$('an-ls').textContent='Coup '+done+' / '+us.length;
+var np=0;for(var q=0;q<64;q++)if(r.b.b[q])np++;
+var d=np<=10?4:3,res=anRoot(r.b,d);r.best=res.m;r.bv=res.v;r.bsan=sanOf(r.b,res.m);
+if(sameM(r.m,res.m))r.pv=res.v;else r.pv=-nega(r.a,d-1,-1e9,1e9,1);
+var wb=wpc(r.bv),wa=wpc(r.pv),wl=Math.max(0,wb-wa);r.wl=wl;
+r.acc=wl<=0?100:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wl)-3.1669));
+r.cls=anCls(wl,r);if(r.cls==='th')r.acc=100;
+r.txt=anText(r);if(r.tag==='bad'&&g.dev)r.txt+=' '+g.dev;
+if(r.cls==='im'||r.cls==='er'||r.cls==='ga'){r.alt=applyM(r.b,r.best);}
+accs.push(r);setTimeout(step,0);}
+setTimeout(step,30);}
+function anFinish(R,U){var tot=0;U.forEach(function(r){tot+=r.acc;});var acc=tot/U.length;
+var cnt={th:0,ex:0,bo:0,im:0,er:0,ga:0},worst=null,bestm=null;
+U.forEach(function(r){cnt[r.cls]++;if((r.cls==='er'||r.cls==='ga')&&(!worst||r.wl>worst.wl))worst=r;
+var st=r.b,cp=st.b[r.m.t],val=cp?VAL[cp.toUpperCase()]:0;if(r.cls==='ex'&&(val>=300||inChk(r.a,r.a.t))&&(!bestm||val>bestm.val))bestm={r:r,val:val};});
+var note=acc/5-1.2*cnt.ga-.6*cnt.er-.2*cnt.im;var o=O();var won=g.over==='mat'&&g.st.t!==o.s,lost=g.over==='mat'&&!won;note+=won?.5:(lost?-.5:0);note=Math.max(0,Math.min(20,Math.round(note*2)/2));
+var res=g.over==='mat'?(g.st.t!==o.s?'Victoire par mat':'Défaite par mat'):'Partie nulle';
+var vd=note>=18?'Partie magistrale':note>=16?'Très belle partie':note>=14?'Bonne partie':note>=12?'Partie correcte':note>=10?'Partie moyenne':note>=7?'À retravailler':'Partie à oublier';
+var tips=[];if(cnt.ga>0)tips.push('Avant chaque coup, vérifie si une de tes pièces est en prise ou si l\'adversaire menace quelque chose.');
+if(cnt.er+cnt.im>=3)tips.push('Prends 10 secondes de plus sur les coups importants : compare au moins deux candidats.');
+if(U.some(function(r){return r.ply<12&&(r.cls==='er'||r.cls==='ga');}))tips.push('Les erreurs viennent tôt : retravaille la théorie de l\'ouverture en mode Apprendre.');
+if(!tips.length)tips.push('Continue comme ça ! Essaie un niveau d\'adversaire plus élevé.');
+an.S=R;an.U=U;an.sum={acc:acc,note:note,cnt:cnt,worst:worst,best:bestm?bestm.r:null,res:res,vd:vd,tips:tips,n:U.length};
+$('an-load').style.display='none';$('an-main').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
+anPlayBtn();an.tm=setTimeout(anNext,900);}
+function anFit(){var W=innerWidth,H=window.visualViewport?visualViewport.height:innerHeight,c=Math.floor(Math.min(W-30,H-318,430)/8);c=Math.max(26,c);var e=$('abdw');if(e)e.style.setProperty('--cell',c+'px');}
+addEventListener('resize',function(){if(an.on)anFit();});
+function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
+for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
+pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
+h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
+return h;}
+function anDraw(){var S=an.S,flip=O().s==='b',r=an.p>=0?S[an.p]:null,st,hl=[],hc='hl',card='',u=r&&(r.w?'w':'b')===O().s;
+if(!r){st=newSt();card='<div class="an-bd"><b>Position de départ</b></div><p>Je déroule ta partie à vive allure et je commente chacun de tes coups.</p>';}
+else if(an.alt&&r.alt){st=r.alt;hl=[sqn(r.best.f),sqn(r.best.t)];hc='hlg';card='<div class="an-bd"><span class="an-b" style="background:#7ee08a">Ma variante</span> <b>'+r.bsan+'</b></div><p>Voilà ce que j\'aurais joué à ta place : '+anWhyB(r)+'</p>';}
+else{st=r.a;hl=[sqn(r.m.f),sqn(r.m.t)];if(r.m.x===2)hl.push(sqn(r.m.t+1),sqn(r.m.t-1));if(r.m.x===3)hl.push(sqn(r.m.t-2),sqn(r.m.t+1));
+var mn=(r.ply>>1)+1,nm=mn+(r.w?'. ':'… ')+r.san;
+if(u){var c=ANC[r.cls];if(r.cls==='im'||r.cls==='er'||r.cls==='ga')hc='hlr';card='<div class="an-bd"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm+'</b></div><p>'+r.txt+'</p>';}
+else{var cp=r.b.b[r.m.t],ex='';if(cp)ex=' Il prend ton '+NMP[cp.toUpperCase()]+'.';else if(r.m.x===1)ex=' Il prend ton pion en passant.';if(inChk(r.a,r.a.t))ex+=legal(r.a).length?' Échec !':' Échec et mat !';
+card='<div class="an-bd"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm+'</b></div><p>L\'adversaire joue '+r.san+'.'+ex+'</p>';}}
+$('abd').innerHTML=anSq(st,hl,hc,flip);$('an-card').innerHTML=card;
+var m='';an.S.forEach(function(x,j){var c=(x.w?'w':'b')===O().s&&x.cls?' c-'+x.cls:'';m+='<span class="mv'+c+(j===an.p?' on':'')+'" onclick="anGo('+j+')">'+(x.w?((x.ply>>1)+1)+'.':'')+x.san+'</span> ';});
+var ml=$('an-ml');ml.innerHTML=m;var on=ml.querySelector('.on');if(on)ml.scrollLeft=on.offsetLeft-ml.clientWidth/2;
+$('an-var').style.display=(r&&r.alt)?'':'none';$('an-var').firstChild.nodeValue=an.alt?'Ma partie':'Ma variante';}
+function anPlayBtn(){$('an-pp').innerHTML=an.auto?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 4l12 8-12 8z"/></svg>';$('an-sp').textContent='×'+an.spd;}
+function anDelay(r){var d;if(!r)d=800;else{var u=(r.w?'w':'b')===O().s;if(!u)d=800;else if(r.cls==='im'||r.cls==='er'||r.cls==='ga')d=2600;else if(r.cls==='ex')d=1900;else d=1400;}return d/an.spd;}
+function anNext(){clearTimeout(an.tm);if(!an.on||!an.auto)return;var r=an.p>=0?an.S[an.p]:null;
+if(r&&r.alt&&!an.alt){an.alt=true;anDraw();an.tm=setTimeout(anNext,2800/an.spd);return;}
+an.alt=false;if(an.p>=an.S.length-1){an.auto=false;anPlayBtn();anSum();return;}
+an.p++;anDraw();an.tm=setTimeout(anNext,anDelay(an.S[an.p]));}
+function anGo(j){clearTimeout(an.tm);an.auto=false;anPlayBtn();an.alt=false;an.p=Math.max(-1,Math.min(an.S.length-1,j));anHideSum();anDraw();}
+function anStep(d){clearTimeout(an.tm);an.auto=false;anPlayBtn();anHideSum();
+if(d>0){var r=an.p>=0?an.S[an.p]:null;if(r&&r.alt&&!an.alt){an.alt=true;anDraw();return;}an.alt=false;if(an.p>=an.S.length-1){anSum();return;}an.p++;anDraw();}
+else{if(an.alt){an.alt=false;anDraw();return;}if(an.p>=0){an.p--;anDraw();}}}
+function anToggle(){clearTimeout(an.tm);if(an.auto){an.auto=false;anPlayBtn();return;}anHideSum();if(an.p>=an.S.length-1&&!an.alt){an.p=-1;}an.auto=true;anPlayBtn();an.tm=setTimeout(anNext,300);}
+function anSpeed(){an.spd=an.spd>=3?1:an.spd+1;anPlayBtn();}
+function anAlt(){clearTimeout(an.tm);an.auto=false;anPlayBtn();an.alt=!an.alt;anDraw();}
+function anHideSum(){$('an-sum').style.display='none';$('an-main').style.display='';}
+function anSum(){var s=an.sum;if(!s)return;var C=s.cnt,h='';
+h+='<div class="an-note"><div class="an-nn"><b>'+(s.note%1?s.note.toFixed(1).replace('.',','):s.note)+'</b><span>/20</span></div><div class="an-nv">'+s.vd+'</div><div class="an-ns">'+s.res+' · précision '+Math.round(s.acc)+' %</div></div>';
+h+='<div class="an-ch">';['ex','bo','th','im','er','ga'].forEach(function(k){if(!C[k])return;h+='<span style="border-color:'+ANC[k][1]+'"><i style="background:'+ANC[k][1]+'"></i>'+C[k]+' '+ANC[k][0].toLowerCase()+(C[k]>1&&k!=='th'?'s':'')+'</span>';});h+='</div>';
+if(s.best)h+='<div class="an-kp" onclick="anJump('+s.best.ply+')"><b>👍 Ton meilleur moment</b><span>'+((s.best.ply>>1)+1)+(s.best.w?'. ':'… ')+s.best.san+' — '+s.best.txt.split('. ')[0]+'.</span></div>';
+if(s.worst)h+='<div class="an-kp bad" onclick="anJump('+s.worst.ply+')"><b>⚠ Ton moment le plus coûteux</b><span>'+((s.worst.ply>>1)+1)+(s.worst.w?'. ':'… ')+s.worst.san+' ('+ANC[s.worst.cls][0].toLowerCase()+') — j\'aurais joué '+s.worst.bsan+'.</span></div>';
+h+='<div class="an-tip"><b>Conseil</b>'+s.tips.map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>';
+h+='<p class="an-fn">Analyse réalisée par le moteur de Knightmare (3 à 4 coups d\'avance) : elle peut passer à côté de plans plus profonds.</p>';
+h+='<div class="an-act"><button class="pill" onclick="anReplay()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Revoir</button><button class="pill" onclick="anClose()">Fermer</button></div>';
+$('an-sum').innerHTML=h;$('an-main').style.display='none';$('an-sum').style.display='';}
+function anJump(p){anHideSum();anGo(p);}
+function anReplay(){anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();clearTimeout(an.tm);an.tm=setTimeout(anNext,500);}
+function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);$('ansheet').className='sheet';}
+function anOpen(){if(!g||!g.over||g.hist.length<4)return;anStart();}
+
 </script>
 </body>
 </html>
