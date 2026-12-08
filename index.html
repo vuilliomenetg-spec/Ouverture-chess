@@ -544,6 +544,9 @@ body{height:var(--H,100dvh)}
 .an-tc{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.an-tc em{font-size:12px;color:var(--mute)}
 .an-cp{padding:3px 9px;border-radius:99px;border:1.5px solid var(--c);font-size:13px;cursor:pointer;background:rgba(255,255,255,.04)}
 .vsel{width:100%;margin-top:6px;padding:8px;border-radius:10px;background:rgba(var(--nv),.9);color:var(--ink);border:1px solid var(--ln);font-size:14px}
+/* ===== V33 : meilleur contraste blancs / noirs ===== */
+.pw{-webkit-text-stroke:1.3px var(--pwo)!important}
+.pb{-webkit-text-stroke:1.2px var(--pbo)!important;filter:drop-shadow(0 0 1.6px rgba(255,244,214,.8)) drop-shadow(0 1.5px 1px rgba(0,0,0,.6))!important}
 </style>
 </head>
 <body>
@@ -602,7 +605,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 33</p>
+<p class="ver">Version 34</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -1245,31 +1248,33 @@ function spMv(st,m){var u=st.b[m.f].toUpperCase();if(m.x===2)return 'faire le pe
 var capP=st.b[m.t]?st.b[m.t].toUpperCase():(m.x===1?'P':null),t=spSq(sqn(m.t)),s;
 if(capP)s='prendre '+nm(capP)+' en '+t+(u==='P'?' avec le pion':' avec '+nm(u));else s='jouer '+nm(u)+' en '+t;
 if(m.pr)s+=' et le promouvoir en dame';return s;}
-function anPick(a,r){return a[r.ply%a.length];}
-function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t),sp=spMv(st,bm),L='À ta place, j\'aurais choisi de ';
-if(chk&&!legal(nb).length)return {d:'J\'aurais mis échec et mat tout de suite avec '+bs+' !',s:'Il y avait échec et mat en un coup : il fallait '+sp+' !'};
-if(r.bv>90000)return {d:'Il y avait un mat forcé en jouant '+bs+'.',s:'Il y avait un mat forcé ! Il fallait '+sp+'.'};
-if(capb)return {d:'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.',s:L+sp+', pour gagner du matériel.'};
-if(bm.x===2||bm.x===3)return {d:'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.',s:L+sp+', pour mettre ton roi à l\'abri.'};
-if(chk)return {d:'J\'aurais joué '+bs+' avec échec.',s:L+sp+', avec échec.'};
-if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return {d:'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.',s:L+sp+', pour développer ton '+NMP[bp]+'.'};
-return {d:'J\'aurais joué '+bs+' à la place.',s:L+sp+'.'};}
+function anPick(a,r){var i=Math.floor(Math.random()*a.length);if(a.length>1&&i===a._l)i=(i+1)%a.length;a._l=i;return a[i];}
+var LPRE=['À ta place, j\'aurais choisi de ','Moi, j\'aurais plutôt décidé de ','Je te conseille de ','La meilleure idée, c\'était de ','J\'aurais préféré ','Il valait mieux '];
+var LPRE2=['À ta place, j\'aurais choisi de ','Moi, j\'aurais plutôt décidé de ','J\'aurais préféré ','La meilleure idée, c\'était de '];
+function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t),sp=spMv(st,bm),L=anPick(LPRE2,r);
+if(chk&&!legal(nb).length)return {d:'J\'aurais mis échec et mat tout de suite avec '+bs+' !',s:anPick(['Il y avait échec et mat en un coup : il fallait '+sp+' !','Regarde bien : '+sp+', et c\'était mat !','Le mat était là, sous tes yeux : '+sp+' !'],r)};
+if(r.bv>90000)return {d:'Il y avait un mat forcé en jouant '+bs+'.',s:anPick(['Il y avait un mat forcé ! Il fallait '+sp+'.','Un mat forcé t\'attendait : '+sp+'.','Là, '+sp+' menait droit au mat.'],r)};
+if(capb)return {d:'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.',s:L+sp+anPick([', pour gagner du matériel.',', ça rapportait du matériel.',', tu empochais une pièce.',' : c\'était gratuit !'],r)};
+if(bm.x===2||bm.x===3)return {d:'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.',s:L+sp+anPick([', pour mettre ton roi à l\'abri.',', ton roi aurait été bien plus tranquille.',' : sécurité d\'abord !'],r)};
+if(chk)return {d:'J\'aurais joué '+bs+' avec échec.',s:L+sp+anPick([', avec échec.',' en donnant échec.',', et ça mettait la pression.'],r)};
+if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return {d:'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.',s:L+sp+anPick([', pour développer ton '+NMP[bp]+'.',' : il fallait sortir ton '+NMP[bp]+'.',', ton '+NMP[bp]+' serait entré en jeu.'],r)};
+return {d:'J\'aurais joué '+bs+' à la place.',s:L+sp+anPick(['.',', c\'était plus solide.',', plus précis.'],r)};}
 function anWhyB(r){var st=r.b,bm=r.best,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
 if(chk&&!legal(nb).length)return 'c\'est échec et mat.';if(r.bv>90000)return 'ce coup mène à un mat forcé.';
 if(capb)return 'il gagne le '+NMP[capb.toUpperCase()]+' adverse.';if(bm.x===2||bm.x===3)return 'il met ton roi à l\'abri.';if(chk)return 'il donne échec et garde l\'initiative.';
 if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'il développe ton '+NMP[bp]+' vers le centre.';return 'il garde ta position plus solide.';}
-var INTRO={ga:['Aïe ! Là, c\'est une gaffe.','Oh là là, là tu as lâché quelque chose.','Attention, grosse bourde !'],er:['Hmm, ce coup est une erreur.','Là, je ne te cache pas que c\'est une erreur.'],im:['Petite imprécision ici.','Pas tout à fait le meilleur coup.'],ex:['Joli coup !','Bien vu !','Ça, c\'est du beau jeu.']};
+var INTRO={ga:['Aïe ! Là, c\'est une gaffe.','Oh là là, là tu as lâché quelque chose.','Attention, grosse bourde !','Ouch ! Ça, ça fait mal.','Houla, là tu as tout fait pour m\'inquiéter.','Zut, une vraie gaffe.','Non non non… celui-là, tu vas le regretter.'],er:['Hmm, ce coup est une erreur.','Là, je ne te cache pas que c\'est une erreur.','Ah, là tu t\'es un peu pris les sabots dans le tapis.','Pas terrible, celui-là.','Attention, erreur ici.','Mouais… ce n\'était pas le bon.'],im:['Petite imprécision ici.','Pas tout à fait le meilleur coup.','Ça passe, mais on pouvait mieux faire.','Un poil imprécis.','Correct, mais pas optimal.','Il y avait un cran au-dessus.'],ex:['Joli coup !','Bien vu !','Ça, c\'est du beau jeu.','Bravo, celui-là me plaît !','Excellent réflexe !','Voilà du bon échecs !','Oh, très propre.','Là, tu m\'impressionnes.']};
 function anText(r){var st=r.b,m=r.m,u=st.b[m.f].toUpperCase(),cap=st.b[m.t]||(m.x===1?(r.w?'p':'P'):null),aft=r.a;
 var mated=inChk(aft,aft.t)&&!legal(aft).length;
-if(mated)return {d:'Échec et mat ! Superbe finish.',s:'Échec et mat ! Magnifique, bien joué !'};
-if(r.cls==='th')return {d:'Coup de la théorie : tu suis l\'ouverture.',s:'Tu suis bien la théorie de l\'ouverture.'};
+if(mated)return {d:'Échec et mat ! Superbe finish.',s:anPick(['Échec et mat ! Magnifique, bien joué !','Et mat ! Quelle belle conclusion !','Mat ! Tu as bouclé ça proprement.'],r)};
+if(r.cls==='th')return {d:'Coup de la théorie : tu suis l\'ouverture.',s:anPick(['Tu suis bien la théorie de l\'ouverture.','Tu es toujours dans les livres.','Ouverture respectée, continue comme ça.'],r)};
 if(r.cls==='ex'||r.cls==='bo'){var d='',s='';
-if(cap&&VAL[cap.toUpperCase()]>=300){d='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';s='Bien vu, tu gagnes '+nm(cap.toUpperCase())+' !';}
-else if(cap&&cap.toUpperCase()==='P'){d='Tu prends un pion. ';s='Tu prends un pion.';}
-else if(m.x===2||m.x===3){d='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';s='Le roque ! Ton roi est à l\'abri, et ta tour entre en jeu.';}
-else if(inChk(aft,aft.t)){d='Un échec bien placé. ';s='Un échec bien placé.';}
-else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7)){d='Développement naturel de ton '+NMP[u]+'. ';s='Tu développes ton '+NMP[u]+', très naturel.';}
-if(r.cls==='ex'){var e=sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.';return {d:d+e,s:(s?s+' ':anPick(INTRO.ex,r)+' ')+(sameM(m,r.best)?'C\'est exactement ce que j\'aurais joué.':'')};}
+if(cap&&VAL[cap.toUpperCase()]>=300){d='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';s=anPick(['Bien vu, tu gagnes '+nm(cap.toUpperCase())+' !','Tu cueilles '+nm(cap.toUpperCase())+' : bien joué !','Hop, '+nm(cap.toUpperCase())+' de gagné !'],r);}
+else if(cap&&cap.toUpperCase()==='P'){d='Tu prends un pion. ';s=anPick(['Tu prends un pion.','Un pion de plus dans ta poche.','Tu grignotes un pion.'],r);}
+else if(m.x===2||m.x===3){d='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';s=anPick(['Le roque ! Ton roi est à l\'abri, et ta tour entre en jeu.','Tu roques : roi en sécurité, tour activée.','Roque au bon moment, bravo.'],r);}
+else if(inChk(aft,aft.t)){d='Un échec bien placé. ';s=anPick(['Un échec bien placé.','Tu mets le roi adverse sous pression.','Échec ! Ça force la réponse.'],r);}
+else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7)){d='Développement naturel de ton '+NMP[u]+'. ';s=anPick(['Tu développes ton '+NMP[u]+', très naturel.','Ton '+NMP[u]+' entre dans la partie, parfait.','Sortie du '+NMP[u]+' : exactement ce qu\'il faut.'],r);}
+if(r.cls==='ex'){var e=sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.';return {d:d+e,s:(s?s+' ':anPick(INTRO.ex,r)+' ')+(sameM(m,r.best)?anPick(['C\'est exactement ce que j\'aurais joué.','Je jouais pareil.','On pense la même chose, toi et moi.','C\'est aussi mon choix.'],r):'')};}
 return {d:d+'Coup correct. '+(sameM(m,r.best)?'':'Un peu plus précis : '+r.bsan+'.'),s:s||'Coup correct.'};}
 var wd='',ws='',rep=bestM(aft,{d:2,n:0,q:1});
 if(rep){var n2=applyM(aft,rep),cp2=aft.b[rep.t]||(rep.x===1?'x':null);
@@ -1277,7 +1282,7 @@ if(inChk(n2,n2.t)&&!legal(n2).length){wd='Ce coup permet à l\'adversaire de te 
 else if(cp2&&cp2!=='x'&&VAL[cp2.toUpperCase()]>=100){var sq=sqn(rep.t),cu=cp2.toUpperCase();
 if(rep.t===m.t){wd='Ton '+NMP[u]+' peut être pris en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws=anPos(u)[0].toUpperCase()+anPos(u).slice(1)+' est en prise en '+spSq(sq)+'. L\'adversaire n\'a qu\'à le prendre. ';}
 else{wd='Tu laisses ton '+NMP[cu]+' en prise en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws='Tu laisses '+anPos(cu)+' en prise en '+spSq(sq)+'. ';}}}
-if(!wd){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50){wd='Tu échanges une pièce plus forte contre une plus faible. ';ws=wd;}else if(u==='Q'&&r.ply<12&&!cap){wd='Sortir la dame trop tôt l\'expose aux attaques. ';ws='Sortir la dame si tôt, c\'est risqué : elle sera attaquée. ';}else{wd='La position devient moins favorable. ';ws='Ta position devient moins confortable. ';}}
+if(!wd){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50){wd='Tu échanges une pièce plus forte contre une plus faible. ';ws=wd;}else if(u==='Q'&&r.ply<12&&!cap){wd='Sortir la dame trop tôt l\'expose aux attaques. ';ws=anPick(['Sortir la dame si tôt, c\'est risqué : elle sera attaquée. ','La dame sort trop vite, elle va servir de cible. '],r);}else{wd='La position devient moins favorable. ';ws=anPick(['Ta position devient moins confortable. ','Ça complique ta position. ','Tu offres des occasions à l\'adversaire. '],r);}}
 var b=anBest(r);return {d:wd+b.d,s:anPick(INTRO[r.cls],r)+' '+ws+b.s};}
 /* ---- voix ---- */
 var VO={on:true,name:''};try{var _v=JSON.parse(localStorage.getItem('ouvertures-voix-v1')||'null');if(_v){VO.on=_v.on!==false;VO.name=_v.name||'';}}catch(e){}
@@ -1295,7 +1300,7 @@ var parts=text.match(/[^.!?]+[.!?]*/g)||[text],v=voPick(),i=0,a=$('an-av');if(a)
 setTimeout(end,text.length*85+3500);
 function next(){if(tk!==voTk||fin)return;if(i>=parts.length){setTimeout(end,150);return;}
 var p=parts[i++].trim();if(!p){next();return;}var u=new SpeechSynthesisUtterance(p);u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;
-var ex=/!\s*$/.test(p),q=/\?\s*$/.test(p);u.rate=Math.min(1.2,.97+.08*(an.spd-1));u.pitch=ex?1.06:(q?1.04:.98);u.volume=1;
+var ex=/!\s*$/.test(p),q=/\?\s*$/.test(p);u.rate=Math.min(1.45,1.14+.08*(an.spd-1))+(Math.random()*.04-.02);u.pitch=ex?1.06:(q?1.04:.98);u.volume=1;
 u.onend=function(){setTimeout(next,i<parts.length?140:0);};u.onerror=function(){setTimeout(next,0);};
 try{speechSynthesis.speak(u);}catch(e){end();}}
 next();return true;}
@@ -1361,7 +1366,7 @@ R.forEach(function(r){r.imp=anImp(r);});
 an.S=R;an.U=U;an.sum={acc:acc,note:note,cnt:cnt,worst:worst,best:bestm?bestm.r:null,res:res,vd:vd,tips:tips,n:U.length};
 $('an-load').style.display='none';$('an-main').style.display='';$('an-bil').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
 anPlayBtn();anSchedule(null);}
-function anIntro(){return 'Salut, c\'est Knightmare ! On regarde ta partie ensemble. Je ne te dis que l\'essentiel : les beaux coups, et surtout ce que j\'aurais joué quand ça coince.';}
+function anIntro(){return anPick(['Salut, c\'est Knightmare ! On regarde ta partie ensemble. Je ne te dis que l\'essentiel : les beaux coups, et surtout ce que j\'aurais joué quand ça coince.','Hé, c\'est Knightmare ! Allez, on revoit ta partie. Je ne parle que quand ça vaut le coup.','Me revoilà ! Je déroule ta partie et je ne commente que les moments importants.'],{});}
 /* planifie la suite : attend la fin de la voix pour les coups commentés */
 function anSchedule(r,mode){clearTimeout(an.tm);if(!an.on||!an.auto)return;var tk=an.tok,go=function(){if(tk===an.tok&&an.auto)an.tm=setTimeout(anNext,380/an.spd);};
 var txt=!r?anIntro():(mode==='alt'?'':(r.imp?r.say:''));
