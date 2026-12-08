@@ -552,6 +552,16 @@ body{height:var(--H,100dvh)}
 .pb.bsh::before{content:"";position:absolute;left:31%;top:27%;width:38%;height:42%;border-radius:50%;background:#0b0b10;z-index:-1;-webkit-text-stroke:0}
 .pb.bsh{z-index:auto}
 .pb.bsh{-webkit-text-stroke:.45px var(--pbo)!important}
+/* V36 */
+.an-ev{display:inline-block;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.1);font-size:12px;font-weight:700;margin-left:4px;vertical-align:1px}
+.an-cvw{border:1px solid var(--ln);border-radius:12px;background:rgba(var(--nv),.7);padding:6px 8px 2px}
+.an-cv{width:100%;height:84px;display:block}
+.an-cvl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.an-sm{font-size:12px;color:var(--mute);margin:4px 2px 0}
+.an-phs{display:flex;flex-direction:column;gap:6px}
+.an-ph{display:grid;grid-template-columns:104px 1fr 44px;gap:2px 8px;align-items:center;font-size:13.5px}
+.an-ph i{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--gold) var(--w),rgba(255,255,255,.1) var(--w))}
+.an-ph b{text-align:right}.an-ph em{grid-column:1/-1;font-size:12px;color:var(--mute);font-style:normal;margin-top:-2px}
 </style>
 </head>
 <body>
@@ -610,7 +620,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 35</p>
+<p class="ver">Version 36</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -962,7 +972,193 @@ var VAL={P:100,N:320,B:330,R:500,Q:900,K:0};
 function evalS(st){var s=0;for(var i=0;i<64;i++){var p=st.b[i];if(!p)continue;var u=p.toUpperCase(),v=VAL[u],x=i&7,y=i>>3,cx=3.5-Math.abs(x-3.5),cy=3.5-Math.abs(y-3.5);
 if(u==='N'||u==='B')v+=(cx+cy)*6;else if(u==='P')v+=(isW(p)?y-1:6-y)*4+cx*3;
 s+=isW(p)?v:-v;}return s;}
-var LV=[{e:400,t:'Débutant',d:1,n:350},{e:800,t:'Novice',d:1,n:130},{e:1000,t:'Occasionnel',d:2,n:90},{e:1200,t:'Club',d:2,n:35},{e:1500,t:'Intermédiaire',d:2,n:10,q:1},{e:1800,t:'Avancé',d:3,n:6,q:1},{e:2000,t:'Expert',d:3,n:0,q:1}];
+/* ===== V36 : moteur d'échecs EN (recherche alpha-bêta moderne) ===== */
+var EN=(function(){
+var MATE=30000,INF=32000,MAXP=64;
+var bd=new Int8Array(64),side=0,cast=0,ep=-1,hlo=0,hhi=0,half=0,ksq=[0,0];
+var VMG=[0,82,337,365,477,1025,0],VEG=[0,94,281,297,512,936,0],VAL5=[0,100,320,330,500,900,20000];
+var seed=0x2545F491;function rnd(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed|0;}
+var ZL=new Int32Array(15*64),ZH=new Int32Array(15*64),CL=new Int32Array(16),CH=new Int32Array(16),EL=new Int32Array(65),EH=new Int32Array(65),SL=rnd(),SH=rnd(),i,j;
+for(i=0;i<ZL.length;i++){ZL[i]=rnd();ZH[i]=rnd();}
+for(i=0;i<16;i++){CL[i]=rnd();CH[i]=rnd();}
+for(i=0;i<65;i++){EL[i]=rnd();EH[i]=rnd();}
+var CM=new Int8Array(64);for(i=0;i<64;i++)CM[i]=15;CM[0]=13;CM[7]=14;CM[4]=12;CM[56]=7;CM[63]=11;CM[60]=3;
+/* tables de déplacement */
+var KN=[],KG=[],RAY=[];var DX=[0,0,1,-1,1,-1,1,-1],DY=[1,-1,0,0,1,1,-1,-1];
+var NX=[1,2,2,1,-1,-2,-2,-1],NY=[2,1,-1,-2,-2,-1,1,2];
+for(i=0;i<64;i++){var x=i&7,y=i>>3,a=[],g=[];
+for(j=0;j<8;j++){var nx=x+NX[j],ny=y+NY[j];if(nx>=0&&nx<8&&ny>=0&&ny<8)a.push(ny*8+nx);}
+for(j=0;j<8;j++){var kx=x+DX[j],ky=y+DY[j];if(kx>=0&&kx<8&&ky>=0&&ky<8)g.push(ky*8+kx);}
+KN.push(a);KG.push(g);
+var rs=[];for(var d=0;d<8;d++){var r=[],cx=x+DX[d],cy=y+DY[d];while(cx>=0&&cx<8&&cy>=0&&cy<8){r.push(cy*8+cx);cx+=DX[d];cy+=DY[d];}rs.push(r);}
+RAY.push(rs);}
+/* tables de position */
+var PMG=[],PEG=[];for(i=0;i<7;i++){PMG.push(new Int16Array(64));PEG.push(new Int16Array(64));}
+(function(){var prm=[0,-8,-2,6,16,30,48,0],pre=[0,2,6,14,28,50,85,0],k0=[5,18,0,-18,-12,-10,28,12],k1=[-6,-8,-18,-24,-24,-18,-8,-6];
+for(var r=0;r<8;r++)for(var f=0;f<8;f++){var s=r*8+f,d=Math.max(Math.abs(f-3.5),Math.abs(r-3.5));
+PMG[1][s]=prm[r]+((f===3||f===4)?(r>=3?10:4):((f===2||f===5)?3:0));PEG[1][s]=pre[r];
+PMG[2][s]=Math.round(11*(3-d))-(r===0?8:0);PEG[2][s]=Math.round(9*(3-d));
+PMG[3][s]=Math.round(5*(3-d))-(r===0?6:0)+((f===r||f===7-r)?4:0);PEG[3][s]=Math.round(4*(3-d));
+PMG[4][s]=(r===6?14:0)+((f===3||f===4)?4:0);PEG[4][s]=(r===6?10:0)+r;
+PMG[5][s]=Math.round(2*(3-d));PEG[5][s]=Math.round(5*(3-d));
+PMG[6][s]=r===0?k0[f]:(r===1?k1[f]:-34-8*(r-2));PEG[6][s]=Math.round(12*(3-d));}})();
+var PASS=[0,5,10,20,40,70,110,0];
+/* ---- attaques ---- */
+function attacked(s,c){var f=s&7,p,q,k,t,d,rs,n;
+if(c===0){if(f>0&&bd[s-9]===1)return true;if(f<7&&bd[s-7]===1)return true;}
+else{if(f>0&&bd[s+7]===9)return true;if(f<7&&bd[s+9]===9)return true;}
+var kn=c?10:2,kg=c?14:6,a=KN[s];for(k=0;k<a.length;k++)if(bd[a[k]]===kn)return true;
+a=KG[s];for(k=0;k<a.length;k++)if(bd[a[k]]===kg)return true;
+for(d=0;d<8;d++){rs=RAY[s][d];n=rs.length;for(k=0;k<n;k++){p=bd[rs[k]];if(p){if((p>>3)===c){t=p&7;if(t===5||(d<4?t===4:t===3))return true;}break;}}}
+return false;}
+/* ---- génération ---- */
+var MV=[],SC=[];for(i=0;i<MAXP+2;i++){MV.push(new Int32Array(256));SC.push(new Int32Array(256));}
+function gen(ply,caps){var m=MV[ply],n=0,us=side,p,t,s,f,r,a,k,d,rs,q,en=us^1,tp;
+for(s=0;s<64;s++){p=bd[s];if(!p||(p>>3)!==us)continue;t=p&7;f=s&7;r=s>>3;
+if(t===1){var up=us?-8:8,t1=s+up,pr=us?1:6;
+if(!bd[t1]){if((us?r===1:r===6)){m[n++]=s|(t1<<6)|(5<<12);if(!caps){m[n++]=s|(t1<<6)|(2<<12);m[n++]=s|(t1<<6)|(3<<12);m[n++]=s|(t1<<6)|(4<<12);}}
+else if(!caps){m[n++]=s|(t1<<6);if((us?r===6:r===1)&&!bd[t1+up])m[n++]=s|((t1+up)<<6)|(4<<16);}}
+for(k=-1;k<=1;k+=2){var cf=f+k;if(cf<0||cf>7)continue;var ct=t1+k;q=bd[ct];
+if(q&&(q>>3)===en){if(us?r===1:r===6){m[n++]=s|(ct<<6)|(5<<12);if(!caps){m[n++]=s|(ct<<6)|(2<<12);m[n++]=s|(ct<<6)|(3<<12);m[n++]=s|(ct<<6)|(4<<12);}}else m[n++]=s|(ct<<6);}
+else if(ct===ep&&ep>=0&&!q)m[n++]=s|(ct<<6)|(1<<16);}}
+else if(t===2||t===6){a=t===2?KN[s]:KG[s];for(k=0;k<a.length;k++){q=bd[a[k]];if(!q){if(!caps)m[n++]=s|(a[k]<<6);}else if((q>>3)===en)m[n++]=s|(a[k]<<6);}
+if(t===6&&!caps){var r0=us?56:0;if(s===r0+4&&!attacked(s,en)){
+if((cast&(us?4:1))&&!bd[r0+5]&&!bd[r0+6]&&bd[r0+7]===(4|(us<<3))&&!attacked(r0+5,en)&&!attacked(r0+6,en))m[n++]=s|((r0+6)<<6)|(2<<16);
+if((cast&(us?8:2))&&!bd[r0+3]&&!bd[r0+2]&&!bd[r0+1]&&bd[r0]===(4|(us<<3))&&!attacked(r0+3,en)&&!attacked(r0+2,en))m[n++]=s|((r0+2)<<6)|(3<<16);}}}
+else{var d0=t===3?4:0,d1=t===4?4:8;for(d=d0;d<d1;d++){rs=RAY[s][d];for(k=0;k<rs.length;k++){q=bd[rs[k]];if(!q){if(!caps)m[n++]=s|(rs[k]<<6);}else{if((q>>3)===en)m[n++]=s|(rs[k]<<6);break;}}}}}
+return n;}
+/* ---- jouer / défaire ---- */
+var US=0,UC=new Int8Array(1024),UCa=new Int8Array(1024),UEp=new Int8Array(1024),UHl=new Int32Array(1024),UHh=new Int32Array(1024),UHf=new Int16Array(1024),UM=new Int32Array(1024),UP=new Int8Array(1024);
+var PL=new Int32Array(1024),PH=new Int32Array(1024),pc=0;
+function make(m){var f=m&63,t=(m>>6)&63,pr=(m>>12)&7,fl=m>>16,p=bd[f],cap=bd[t],us=side,o;
+UC[US]=cap;UCa[US]=cast;UEp[US]=ep;UHl[US]=hlo;UHh[US]=hhi;UHf[US]=half;UM[US]=m;UP[US]=p;US++;
+hlo^=EL[ep<0?64:ep]^CL[cast];hhi^=EH[ep<0?64:ep]^CH[cast];
+hlo^=ZL[p*64+f];hhi^=ZH[p*64+f];
+if(cap){hlo^=ZL[cap*64+t];hhi^=ZH[cap*64+t];}
+bd[f]=0;var np=pr?(pr|(us<<3)):p;bd[t]=np;hlo^=ZL[np*64+t];hhi^=ZH[np*64+t];
+if(fl===1){var cs=us?t+8:t-8,cp=1|((us^1)<<3);bd[cs]=0;hlo^=ZL[cp*64+cs];hhi^=ZH[cp*64+cs];}
+else if(fl===2){o=4|(us<<3);bd[f+3]=0;bd[f+1]=o;hlo^=ZL[o*64+f+3]^ZL[o*64+f+1];hhi^=ZH[o*64+f+3]^ZH[o*64+f+1];}
+else if(fl===3){o=4|(us<<3);bd[f-4]=0;bd[f-1]=o;hlo^=ZL[o*64+f-4]^ZL[o*64+f-1];hhi^=ZH[o*64+f-4]^ZH[o*64+f-1];}
+if((p&7)===6)ksq[us]=t;
+cast&=CM[f]&CM[t];ep=fl===4?((f+t)>>1):-1;
+hlo^=EL[ep<0?64:ep]^CL[cast]^SL;hhi^=EH[ep<0?64:ep]^CH[cast]^SH;
+side=us^1;half=(cap||(p&7)===1)?0:half+1;PL[pc]=hlo;PH[pc]=hhi;pc++;
+if(attacked(ksq[us],side)){unmake();return false;}return true;}
+function unmake(){US--;pc--;var m=UM[US],f=m&63,t=(m>>6)&63,fl=m>>16,p=UP[US],us=p>>3;
+bd[f]=p;bd[t]=UC[US];
+if(fl===1){bd[us?t+8:t-8]=1|((us^1)<<3);}
+else if(fl===2){var o=4|(us<<3);bd[f+3]=o;bd[f+1]=0;}
+else if(fl===3){var o2=4|(us<<3);bd[f-4]=o2;bd[f-1]=0;}
+if((p&7)===6)ksq[us]=f;
+cast=UCa[US];ep=UEp[US];hlo=UHl[US];hhi=UHh[US];half=UHf[US];side=us;}
+function makeNull(){UEp[US]=ep;UHl[US]=hlo;UHh[US]=hhi;UHf[US]=half;US++;hlo^=EL[ep<0?64:ep]^EL[64]^SL;hhi^=EH[ep<0?64:ep]^EH[64]^SH;ep=-1;side^=1;half++;PL[pc]=hlo;PH[pc]=hhi;pc++;}
+function unNull(){US--;pc--;ep=UEp[US];hlo=UHl[US];hhi=UHh[US];half=UHf[US];side^=1;}
+/* ---- évaluation (POV du camp au trait) ---- */
+var pMax=[new Int8Array(10),new Int8Array(10)],pMin=[new Int8Array(10),new Int8Array(10)],pCnt=[new Int8Array(10),new Int8Array(10)];
+function evaluate(){var mg=0,eg=0,ph=0,s,p,t,c,f,r,k,a,q,n,d,rs,bp=[0,0];
+for(c=0;c<2;c++)for(f=0;f<10;f++){pMax[c][f]=-1;pMin[c][f]=8;pCnt[c][f]=0;}
+for(s=0;s<64;s++){p=bd[s];if(p&&(p&7)===1){c=p>>3;f=(s&7)+1;r=s>>3;pCnt[c][f]++;if(r>pMax[c][f])pMax[c][f]=r;if(r<pMin[c][f])pMin[c][f]=r;}}
+for(s=0;s<64;s++){p=bd[s];if(!p)continue;t=p&7;c=p>>3;f=s&7;r=s>>3;var sq=c?s^56:s,sm=0,se=0,fi=f+1,rr=c?7-r:r;
+sm=VMG[t]+PMG[t][sq];se=VEG[t]+PEG[t][sq];
+if(t===1){var op=c^1,pass=true;
+if(c===0){for(k=fi-1;k<=fi+1;k++)if(pMax[1][k]>r){pass=false;break;}}else{for(k=fi-1;k<=fi+1;k++)if(pMin[0][k]<r){pass=false;break;}}
+if(pass){sm+=PASS[rr]>>1;se+=PASS[rr];}
+if(pCnt[c][fi]>1){sm-=10;se-=18;}
+if(!pCnt[c][fi-1]&&!pCnt[c][fi+1]){sm-=12;se-=8;}}
+else if(t===2){ph+=1;a=KN[s];n=0;for(k=0;k<a.length;k++)if(!bd[a[k]]||(bd[a[k]]>>3)!==c)n++;sm+=4*(n-4);se+=4*(n-4);}
+else if(t===3||t===4){ph+=t===3?1:2;if(t===3)bp[c]++;var d0=t===3?4:0,d1=t===3?8:4;n=0;
+for(d=d0;d<d1;d++){rs=RAY[s][d];for(k=0;k<rs.length;k++){q=bd[rs[k]];if(!q)n++;else{if((q>>3)!==c)n++;break;}}}
+if(t===3){sm+=4*(n-6);se+=5*(n-6);}else{sm+=2*(n-7);se+=4*(n-7);
+if(!pCnt[c][fi]){if(!pCnt[c^1][fi]){sm+=20;se+=10;}else{sm+=10;se+=6;}}}}
+else if(t===5){ph+=4;}
+else if(t===6){
+if(rr<=1){var sh=0;for(k=fi-1;k<=fi+1;k++){if(k<1||k>8)continue;var has=false,pp=0;for(var rk=1;rk<=3;rk++){var ss=c?(r-rk)*8+(k-1):(r+rk)*8+(k-1);if(ss>=0&&ss<64&&bd[ss]===(1|(c<<3))){has=true;pp=rk;break;}}
+sh+=has?(pp===1?10:5):-9;}sm+=sh;}}
+if(c){mg-=sm;eg-=se;}else{mg+=sm;eg+=se;}}
+if(bp[0]>=2){mg+=30;eg+=45;}if(bp[1]>=2){mg-=30;eg-=45;}
+if(ph>24)ph=24;var sc=((mg*ph+eg*(24-ph))/24)|0;sc+=side?-10:10;return side?-sc:sc;}
+/* ---- recherche ---- */
+var TTS=1<<18,ttK=new Int32Array(TTS),ttK2=new Int32Array(TTS),ttM=new Int32Array(TTS),ttD=new Int8Array(TTS),ttF=new Int8Array(TTS),ttS=new Int16Array(TTS);
+var KL=new Int32Array(MAXP*2+4),HS=new Int32Array(2*4096),pvT=new Int32Array(MAXP*MAXP),pvL=new Int32Array(MAXP+2);
+var nodes=0,stop=false,dl=0;
+function toTT(s,ply){return s>MATE-200?s+ply:(s<-MATE+200?s-ply:s);}
+function fromTT(s,ply){return s>MATE-200?s-ply:(s<-MATE+200?s+ply:s);}
+function isRep(){var lim=Math.min(half,pc-1),k;for(k=2;k<=lim;k+=2){if(PL[pc-1-k]===hlo&&PH[pc-1-k]===hhi)return true;}return false;}
+function hasNP(c){for(var s=0;s<64;s++){var p=bd[s];if(p&&(p>>3)===c){var t=p&7;if(t>=2&&t<=5)return true;}}return false;}
+function scoreMoves(ply,n,tm){var m=MV[ply],sc=SC[ply],k,mm,v,vic,at,t;
+for(k=0;k<n;k++){mm=m[k];if(mm===tm){sc[k]=2000000;continue;}t=(mm>>6)&63;vic=bd[t];
+if(vic||(mm>>16)===1){var vt=vic?(vic&7):1;at=bd[mm&63]&7;sc[k]=100000+vt*16-at;}
+else if(((mm>>12)&7)===5)sc[k]=90000;
+else if(mm===KL[ply*2])sc[k]=80000;else if(mm===KL[ply*2+1])sc[k]=79000;
+else sc[k]=HS[side*4096+(mm&63)*64+t];}}
+function pick(ply,i,n){var sc=SC[ply],m=MV[ply],b=i,k,t;for(k=i+1;k<n;k++)if(sc[k]>sc[b])b=k;
+if(b!==i){t=sc[i];sc[i]=sc[b];sc[b]=t;t=m[i];m[i]=m[b];m[b]=t;}return m[i];}
+function qs(a,b,ply){if((++nodes&1023)===0&&Date.now()>dl)stop=true;if(stop)return 0;
+var sp=evaluate();if(ply>=MAXP-1)return sp;if(sp>=b)return sp;if(sp>a)a=sp;
+var n=gen(ply,true);scoreMoves(ply,n,0);
+for(var i=0;i<n;i++){var m=pick(ply,i,n),t=(m>>6)&63,vic=bd[t],p=bd[m&63],vv=vic?VMG[vic&7]:100,pr=(m>>12)&7;
+if(!pr&&sp+vv+200<a)continue;
+if(!pr&&vic&&VMG[p&7]>vv+60&&attacked(t,side^1))continue;
+if(!make(m))continue;var sc=-qs(-b,-a,ply+1);unmake();if(stop)return 0;if(sc>=b)return sc;if(sc>a)a=sc;}
+return a;}
+function search(d,a,b,ply,nul){pvL[ply]=0;if((++nodes&1023)===0&&Date.now()>dl)stop=true;if(stop)return 0;
+var pv=b-a>1,chk=attacked(ksq[side],side^1),i;
+if(ply>0){if(half>=100||isRep())return 0;if(ply>=MAXP-1)return evaluate();
+if(a<-MATE+ply)a=-MATE+ply;if(b>MATE-ply-1)b=MATE-ply-1;if(a>=b)return a;}
+if(chk)d++;if(d<=0)return qs(a,b,ply);
+var ix=hlo&(TTS-1),tm=0;
+if(ttK[ix]===hlo&&ttK2[ix]===hhi){tm=ttM[ix];if(ply>0&&!pv&&ttD[ix]>=d){var ts=fromTT(ttS[ix],ply),tf=ttF[ix];if(tf===0||(tf===1&&ts>=b)||(tf===2&&ts<=a))return ts;}}
+var ev=chk?-INF:evaluate();
+if(!pv&&!chk&&d<=3&&ev-110*d>=b&&b>-MATE+300&&b<MATE-300)return ev;
+if(nul&&!pv&&!chk&&d>=3&&ev>=b&&hasNP(side)){makeNull();var sc0=-search(d-1-(2+(d>=6?1:0)),-b,-b+1,ply+1,false);unNull();if(stop)return 0;if(sc0>=b)return sc0>=MATE-200?b:sc0;}
+var n=gen(ply,false);scoreMoves(ply,n,tm);
+var best=-INF,bm=0,ln=0,a0=a;
+for(i=0;i<n;i++){var m=pick(ply,i,n),t=(m>>6)&63,cap=bd[t]||(m>>16)===1,isQ=!cap&&!((m>>12)&7);
+if(!make(m))continue;ln++;
+var gv=attacked(ksq[side],side^1),sc,nd=d-1;
+if(!pv&&!chk&&isQ&&!gv&&d<=3&&ln>4+d*d&&best>-MATE+300){unmake();continue;}
+if(ln===1)sc=-search(nd,-b,-a,ply+1,true);
+else{var r=0;if(d>=3&&ln>=4&&isQ&&!chk&&!gv){r=1+(ln>=9?1:0)+(d>=8?1:0);if(pv)r--;if(HS[(side^1)*4096+(m&63)*64+t]>4000)r--;if(r<0)r=0;}
+sc=-search(nd-r,-a-1,-a,ply+1,true);
+if(sc>a&&r>0)sc=-search(nd,-a-1,-a,ply+1,true);
+if(sc>a&&sc<b)sc=-search(nd,-b,-a,ply+1,true);}
+unmake();if(stop)return 0;
+if(sc>best){best=sc;bm=m;if(sc>a){a=sc;pvT[ply*MAXP]=m;var pl=pvL[ply+1],k2;for(k2=0;k2<pl;k2++)pvT[ply*MAXP+1+k2]=pvT[(ply+1)*MAXP+k2];pvL[ply]=pl+1;
+if(sc>=b){if(isQ){if(KL[ply*2]!==m){KL[ply*2+1]=KL[ply*2];KL[ply*2]=m;}var hi=(side^1)*4096+(m&63)*64+t;HS[hi]+=d*d;if(HS[hi]>60000)for(var z=0;z<HS.length;z++)HS[z]>>=1;}break;}}}}
+if(!ln)return chk?-MATE+ply:0;
+var fl=best>=b?1:(best>a0?0:2);
+ttK[ix]=hlo;ttK2[ix]=hhi;ttM[ix]=bm;ttD[ix]=d>100?100:d;ttF[ix]=fl;ttS[ix]=toTT(best,ply);
+return best;}
+/* ---- interface ---- */
+function setPos(st){var s,p,t;bd.fill(0);for(s=0;s<64;s++){p=st.b[s];if(!p)continue;t='pnbrqk'.indexOf(p.toLowerCase())+1;var w=p===p.toUpperCase();bd[s]=t|(w?0:8);if(t===6)ksq[w?0:1]=s;}
+side=st.t==='w'?0:1;cast=(st.c.indexOf('K')>=0?1:0)|(st.c.indexOf('Q')>=0?2:0)|(st.c.indexOf('k')>=0?4:0)|(st.c.indexOf('q')>=0?8:0);ep=(st.e>=0&&st.e!==undefined)?st.e:-1;
+hlo=0;hhi=0;for(s=0;s<64;s++){p=bd[s];if(p){hlo^=ZL[p*64+s];hhi^=ZH[p*64+s];}}
+hlo^=EL[ep<0?64:ep]^CL[cast];hhi^=EH[ep<0?64:ep]^CH[cast];if(side){hlo^=SL;hhi^=SH;}
+half=st.h||0;US=0;pc=0;PL[0]=hlo;PH[0]=hhi;pc=1;}
+function ext(m,col){var pr=(m>>12)&7,fl=m>>16;return {f:m&63,t:(m>>6)&63,pr:pr?('xxNBRQ'[pr]===undefined?null:(col?'xxnbrq'[pr]:'xxNBRQ'[pr])):null,x:fl===1?1:(fl===2?2:(fl===3?3:0))};}
+function legalInt(){var n=gen(0,false),out=[],k;var save=MV[0].slice(0,n);for(k=0;k<n;k++){if(make(save[k])){out.push(save[k]);unmake();}}return out;}
+function think(st,o){setPos(st);nodes=0;stop=false;var root=side,t0=Date.now();
+var lm=legalInt();if(!lm.length)return null;
+KL.fill(0);for(var z=0;z<HS.length;z++)HS[z]>>=3;
+if(o.noise>0||o.weak){var bestm=lm[0],bv=-1e9,dep=Math.max(1,o.depth||1),rs=[];dl=Infinity;
+for(var k=0;k<lm.length;k++){make(lm[k]);var v=-search(dep-1,-INF,INF,1,true);unmake();
+var m=lm[k];if(((m>>12)&7)&&((m>>12)&7)!==5)v-=50;v+=Math.random()*(o.noise||0);if(v>bv){bv=v;bestm=lm[k];}}
+return {m:ext(bestm,root),v:bv,d:dep,pv:[ext(bestm,root)],nodes:nodes,ms:Date.now()-t0};}
+var maxd=o.depth||8,ms=o.ms||500,bestm2=lm[0],bsc=0,done=0,pvl=[];
+if(lm.length===1&&!o.full)return {m:ext(lm[0],root),v:0,d:0,pv:[ext(lm[0],root)],nodes:0,ms:0};
+for(var d=1;d<=maxd;d++){dl=d===1?Infinity:t0+ms;var sc;
+if(d>=5){var w=35;sc=search(d,bsc-w,bsc+w,0,false);if(!stop&&(sc<=bsc-w||sc>=bsc+w))sc=search(d,-INF,INF,0,false);}else sc=search(d,-INF,INF,0,false);
+if(stop&&d>1)break;
+bsc=sc;done=d;if(pvL[0]>0){bestm2=pvT[0];pvl=[];var col=root;for(var q=0;q<pvL[0];q++){pvl.push(ext(pvT[q],col));col^=1;}}
+if(Math.abs(sc)>MATE-200&&d>=Math.min(6,maxd))break;
+if(Date.now()-t0>ms*0.6&&d>=4)break;}
+return {m:ext(bestm2,root),v:bsc,d:done,pv:pvl,nodes:nodes,ms:Date.now()-t0};}
+function stat(st){setPos(st);var e=evaluate();return side?-e:e;}
+function perft(st,d){setPos(st);function pf(dd,ply){if(dd===0)return 1;var n=gen(ply,false),c=0;var arr=[];for(var k=0;k<n;k++)arr.push(MV[ply][k]);for(k=0;k<arr.length;k++){if(make(arr[k])){c+=pf(dd-1,ply+1);unmake();}}return c;}return pf(d,0);}
+function clear(){ttK.fill(0);ttK2.fill(0);HS.fill(0);}
+return {think:think,stat:stat,perft:perft,clear:clear,MATE:MATE};})();
+
+var LV=[{e:400,t:'Débutant',d:1,n:400,weak:1},{e:800,t:'Novice',d:1,n:170,weak:1},{e:1000,t:'Occasionnel',d:2,n:110,weak:1},{e:1200,t:'Club',d:2,n:50,weak:1},{e:1500,t:'Intermédiaire',d:3,n:25,weak:1},{e:1800,t:'Avancé',d:6,ms:350},{e:2000,t:'Expert',d:10,ms:1100}];
 function sgn(st,e){return st.t==='w'?e:-e;}
 function qs(st,a,b2,d){var e=sgn(st,evalS(st));if(e>=b2)return e;if(e>a)a=e;if(d<=0)return a;
 var col=st.t,ms=pseudo(st).filter(function(m){return st.b[m.t]||m.x===1;});
@@ -972,8 +1168,7 @@ function nega(st,d,a,b2,q){var ms=legal(st);if(!ms.length)return inChk(st,st.t)?
 if(d===0)return q?qs(st,a,b2,3):sgn(st,evalS(st));
 ms.sort(function(m,n){return (st.b[n.t]?VAL[st.b[n.t].toUpperCase()]:0)-(st.b[m.t]?VAL[st.b[m.t].toUpperCase()]:0);});
 for(var i=0;i<ms.length;i++){var v=-nega(applyM(st,ms[i]),d-1,-b2,-a,q);if(v>=b2)return v;if(v>a)a=v;}return a;}
-function bestM(st,lv){var ms=legal(st),best=null,bv=-1e9;
-ms.forEach(function(m){var v=-nega(applyM(st,m),lv.d-1,-1e9,1e9,lv.q)+Math.random()*lv.n;if(m.pr&&m.pr.toUpperCase()!=='Q')v-=50;if(v>bv){bv=v;best=m;}});return best;}
+function bestM(st,lv){var r=EN.think(st,lv);if(!r)return null;var m=null;legal(st).forEach(function(x){if(!m&&x.f===r.m.f&&x.t===r.m.t&&(x.pr||null)===(r.m.pr||null))m=x;});return m;}
 var PK='ouvertures-parties-v1',PM={};
 function loadP(){try{var q=localStorage.getItem(PK);PM=q?JSON.parse(q)||{}:{};}catch(e){PM={};}}
 function saveP(){try{localStorage.setItem(PK,JSON.stringify(PM));}catch(e){}}
@@ -1239,12 +1434,9 @@ legal(st).forEach(function(x){if(!m&&x.f===f&&x.t===t&&(!pr||(x.pr&&x.pr.toUpper
 var ns=applyM(st,m);out.push({b:st,a:ns,m:m,san:sanOf(st,m),w:st.t==='w',tag:g.hist[i].tag,ply:i});st=ns;}
 return out;}
 function wpc(cp){cp=Math.max(-1000,Math.min(1000,cp));return 50+50*(2/(1+Math.exp(-0.00368208*cp))-1);}
-function anRoot(st,d){var ms=legal(st);ms.sort(function(m,n){return (st.b[n.t]?VAL[st.b[n.t].toUpperCase()]:0)-(st.b[m.t]?VAL[st.b[m.t].toUpperCase()]:0);});
-var bv=-1e9,best=null,a=-1e9;for(var i=0;i<ms.length;i++){var v=-nega(applyM(st,ms[i]),d-1,-1e9,-a,1);if(v>bv){bv=v;best=ms[i];}if(v>a)a=v;}return {m:best,v:bv};}
 function sameM(a,b){return a.f===b.f&&a.t===b.t&&(a.pr||'')===(b.pr||'');}
 function pcName(st,i){var p=st.b[i];return p?NMP[p.toUpperCase()]:'pièce';}
 function anCls(wl,r){if(r.tag==='ok')return 'th';if(wl<2)return 'ex';if(wl<5)return 'bo';if(wl<10)return 'im';if(wl<20)return 'er';return 'ga';}
-
 /* ---- textes : affichage (d) + voix (s) ---- */
 function nm(u){return ((u==='Q'||u==='R')?'la ':'le ')+NMP[u];}
 function anPos(u){return ((u==='Q'||u==='R')?'ta ':'ton ')+NMP[u];}
@@ -1254,41 +1446,6 @@ var capP=st.b[m.t]?st.b[m.t].toUpperCase():(m.x===1?'P':null),t=spSq(sqn(m.t)),s
 if(capP)s='prendre '+nm(capP)+' en '+t+(u==='P'?' avec le pion':' avec '+nm(u));else s='jouer '+nm(u)+' en '+t;
 if(m.pr)s+=' et le promouvoir en dame';return s;}
 function anPick(a,r){var i=Math.floor(Math.random()*a.length);if(a.length>1&&i===a._l)i=(i+1)%a.length;a._l=i;return a[i];}
-var LPRE=['À ta place, j\'aurais choisi de ','Moi, j\'aurais plutôt décidé de ','Je te conseille de ','La meilleure idée, c\'était de ','J\'aurais préféré ','Il valait mieux '];
-var LPRE2=['À ta place, j\'aurais choisi de ','Moi, j\'aurais plutôt décidé de ','J\'aurais préféré ','La meilleure idée, c\'était de '];
-function anBest(r){var st=r.b,bm=r.best,bs=r.bsan,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t),sp=spMv(st,bm),L=anPick(LPRE2,r);
-if(chk&&!legal(nb).length)return {d:'J\'aurais mis échec et mat tout de suite avec '+bs+' !',s:anPick(['Il y avait échec et mat en un coup : il fallait '+sp+' !','Regarde bien : '+sp+', et c\'était mat !','Le mat était là, sous tes yeux : '+sp+' !'],r)};
-if(r.bv>90000)return {d:'Il y avait un mat forcé en jouant '+bs+'.',s:anPick(['Il y avait un mat forcé ! Il fallait '+sp+'.','Un mat forcé t\'attendait : '+sp+'.','Là, '+sp+' menait droit au mat.'],r)};
-if(capb)return {d:'J\'aurais pris le '+NMP[capb.toUpperCase()]+' avec '+bs+'.',s:L+sp+anPick([', pour gagner du matériel.',', ça rapportait du matériel.',', tu empochais une pièce.',' : c\'était gratuit !'],r)};
-if(bm.x===2||bm.x===3)return {d:'J\'aurais roqué ('+bs+') pour mettre ton roi à l\'abri.',s:L+sp+anPick([', pour mettre ton roi à l\'abri.',', ton roi aurait été bien plus tranquille.',' : sécurité d\'abord !'],r)};
-if(chk)return {d:'J\'aurais joué '+bs+' avec échec.',s:L+sp+anPick([', avec échec.',' en donnant échec.',', et ça mettait la pression.'],r)};
-if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return {d:'J\'aurais développé le '+NMP[bp]+' avec '+bs+'.',s:L+sp+anPick([', pour développer ton '+NMP[bp]+'.',' : il fallait sortir ton '+NMP[bp]+'.',', ton '+NMP[bp]+' serait entré en jeu.'],r)};
-return {d:'J\'aurais joué '+bs+' à la place.',s:L+sp+anPick(['.',', c\'était plus solide.',', plus précis.'],r)};}
-function anWhyB(r){var st=r.b,bm=r.best,bp=st.b[bm.f].toUpperCase(),capb=st.b[bm.t]||(bm.x===1?'p':null),nb=applyM(st,bm),chk=inChk(nb,nb.t);
-if(chk&&!legal(nb).length)return 'c\'est échec et mat.';if(r.bv>90000)return 'ce coup mène à un mat forcé.';
-if(capb)return 'il gagne le '+NMP[capb.toUpperCase()]+' adverse.';if(bm.x===2||bm.x===3)return 'il met ton roi à l\'abri.';if(chk)return 'il donne échec et garde l\'initiative.';
-if(r.ply<16&&(bp==='N'||bp==='B')&&(bm.f>>3)===(r.w?0:7))return 'il développe ton '+NMP[bp]+' vers le centre.';return 'il garde ta position plus solide.';}
-var INTRO={ga:['Aïe ! Là, c\'est une gaffe.','Oh là là, là tu as lâché quelque chose.','Attention, grosse bourde !','Ouch ! Ça, ça fait mal.','Houla, là tu as tout fait pour m\'inquiéter.','Zut, une vraie gaffe.','Non non non… celui-là, tu vas le regretter.'],er:['Hmm, ce coup est une erreur.','Là, je ne te cache pas que c\'est une erreur.','Ah, là tu t\'es un peu pris les sabots dans le tapis.','Pas terrible, celui-là.','Attention, erreur ici.','Mouais… ce n\'était pas le bon.'],im:['Petite imprécision ici.','Pas tout à fait le meilleur coup.','Ça passe, mais on pouvait mieux faire.','Un poil imprécis.','Correct, mais pas optimal.','Il y avait un cran au-dessus.'],ex:['Joli coup !','Bien vu !','Ça, c\'est du beau jeu.','Bravo, celui-là me plaît !','Excellent réflexe !','Voilà du bon échecs !','Oh, très propre.','Là, tu m\'impressionnes.']};
-function anText(r){var st=r.b,m=r.m,u=st.b[m.f].toUpperCase(),cap=st.b[m.t]||(m.x===1?(r.w?'p':'P'):null),aft=r.a;
-var mated=inChk(aft,aft.t)&&!legal(aft).length;
-if(mated)return {d:'Échec et mat ! Superbe finish.',s:anPick(['Échec et mat ! Magnifique, bien joué !','Et mat ! Quelle belle conclusion !','Mat ! Tu as bouclé ça proprement.'],r)};
-if(r.cls==='th')return {d:'Coup de la théorie : tu suis l\'ouverture.',s:anPick(['Tu suis bien la théorie de l\'ouverture.','Tu es toujours dans les livres.','Ouverture respectée, continue comme ça.'],r)};
-if(r.cls==='ex'||r.cls==='bo'){var d='',s='';
-if(cap&&VAL[cap.toUpperCase()]>=300){d='Bien vu : tu gagnes un '+NMP[cap.toUpperCase()]+'. ';s=anPick(['Bien vu, tu gagnes '+nm(cap.toUpperCase())+' !','Tu cueilles '+nm(cap.toUpperCase())+' : bien joué !','Hop, '+nm(cap.toUpperCase())+' de gagné !'],r);}
-else if(cap&&cap.toUpperCase()==='P'){d='Tu prends un pion. ';s=anPick(['Tu prends un pion.','Un pion de plus dans ta poche.','Tu grignotes un pion.'],r);}
-else if(m.x===2||m.x===3){d='Roque : ton roi est à l\'abri et ta tour entre en jeu. ';s=anPick(['Le roque ! Ton roi est à l\'abri, et ta tour entre en jeu.','Tu roques : roi en sécurité, tour activée.','Roque au bon moment, bravo.'],r);}
-else if(inChk(aft,aft.t)){d='Un échec bien placé. ';s=anPick(['Un échec bien placé.','Tu mets le roi adverse sous pression.','Échec ! Ça force la réponse.'],r);}
-else if(r.ply<16&&(u==='N'||u==='B')&&(m.f>>3)===(r.w?0:7)){d='Développement naturel de ton '+NMP[u]+'. ';s=anPick(['Tu développes ton '+NMP[u]+', très naturel.','Ton '+NMP[u]+' entre dans la partie, parfait.','Sortie du '+NMP[u]+' : exactement ce qu\'il faut.'],r);}
-if(r.cls==='ex'){var e=sameM(m,r.best)?'C\'est exactement le coup que je jouerais.':'Très bon coup, au niveau de ce que j\'aurais joué.';return {d:d+e,s:(s?s+' ':anPick(INTRO.ex,r)+' ')+(sameM(m,r.best)?anPick(['C\'est exactement ce que j\'aurais joué.','Je jouais pareil.','On pense la même chose, toi et moi.','C\'est aussi mon choix.'],r):'')};}
-return {d:d+'Coup correct. '+(sameM(m,r.best)?'':'Un peu plus précis : '+r.bsan+'.'),s:s||'Coup correct.'};}
-var wd='',ws='',rep=bestM(aft,{d:2,n:0,q:1});
-if(rep){var n2=applyM(aft,rep),cp2=aft.b[rep.t]||(rep.x===1?'x':null);
-if(inChk(n2,n2.t)&&!legal(n2).length){wd='Ce coup permet à l\'adversaire de te mater avec '+sanOf(aft,rep)+'. ';ws='Ce coup permet à l\'adversaire de te mettre échec et mat. ';}
-else if(cp2&&cp2!=='x'&&VAL[cp2.toUpperCase()]>=100){var sq=sqn(rep.t),cu=cp2.toUpperCase();
-if(rep.t===m.t){wd='Ton '+NMP[u]+' peut être pris en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws=anPos(u)[0].toUpperCase()+anPos(u).slice(1)+' est en prise en '+spSq(sq)+'. L\'adversaire n\'a qu\'à le prendre. ';}
-else{wd='Tu laisses ton '+NMP[cu]+' en prise en '+sq+' : l\'adversaire joue '+sanOf(aft,rep)+'. ';ws='Tu laisses '+anPos(cu)+' en prise en '+spSq(sq)+'. ';}}}
-if(!wd){if(cap&&u!=='P'&&VAL[u]>VAL[cap.toUpperCase()]+50){wd='Tu échanges une pièce plus forte contre une plus faible. ';ws=wd;}else if(u==='Q'&&r.ply<12&&!cap){wd='Sortir la dame trop tôt l\'expose aux attaques. ';ws=anPick(['Sortir la dame si tôt, c\'est risqué : elle sera attaquée. ','La dame sort trop vite, elle va servir de cible. '],r);}else{wd='La position devient moins favorable. ';ws=anPick(['Ta position devient moins confortable. ','Ça complique ta position. ','Tu offres des occasions à l\'adversaire. '],r);}}
-var b=anBest(r);return {d:wd+b.d,s:anPick(INTRO[r.cls],r)+' '+ws+b.s};}
 /* ---- voix ---- */
 var VO={on:true,name:''};try{var _v=JSON.parse(localStorage.getItem('ouvertures-voix-v1')||'null');if(_v){VO.on=_v.on!==false;VO.name=_v.name||'';}}catch(e){}
 function voSave(){try{localStorage.setItem('ouvertures-voix-v1',JSON.stringify(VO));}catch(e){}}
@@ -1328,52 +1485,6 @@ pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'<
 h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
 return h;}
 
-function anSay(r,cb){return false;}
-function anImp(r){var st=r.b,m=r.m,cap=st.b[m.t]||(m.x===1?'p':null),aft=r.a,mine=(r.w?'w':'b')===O().s,cv=cap?VAL[cap.toUpperCase()]:0,chk=inChk(aft,aft.t);
-if(!mine)return cv>=300||chk;
-if(r.cls==='im'||r.cls==='er'||r.cls==='ga')return true;
-if(r.cls==='ex')return cv>=300||chk||m.x===2||m.x===3;
-return r.tag==='bad';}
-function anStart(){an.tok++;var tk=an.tok;an.on=true;anMusCut();an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);voStop();
-var R=anRebuild();$('ansheet').className='sheet open';anFit();anVoIcon();$('an-bil').style.display='none';
-$('an-av0').src=$('kimg').src;
-$('an-load').style.display='';$('an-main').style.display='none';$('an-sum').style.display='none';
-if(!R){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Impossible de relire cette partie.</p>';return;}
-var uc=O().s,us=R.filter(function(r){return (r.w?'w':'b')===uc;});
-if(us.length<2){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Partie trop courte pour être analysée.</p>';return;}
-$('an-load').innerHTML='<img class="an-lk" src="'+$('kimg').src+'" alt=""><p class="an-lt">Je relis ta partie…</p><div class="an-pg"><i id="an-pi"></i></div><p class="an-ls" id="an-ls">Coup 0 / '+us.length+'</p>';
-var i=0,accs=[];
-function step(){if(tk!==an.tok)return;
-if(i>=R.length){anFinish(R,accs);return;}
-var r=R[i];i++;
-if((r.w?'w':'b')!==uc){setTimeout(step,0);return;}
-var done=R.filter(function(x,j){return j<i&&(x.w?'w':'b')===uc;}).length;
-$('an-pi').style.width=Math.round(100*done/us.length)+'%';$('an-ls').textContent='Coup '+done+' / '+us.length;
-var np=0;for(var q=0;q<64;q++)if(r.b.b[q])np++;
-var d=np<=10?4:3,res=anRoot(r.b,d);r.best=res.m;r.bv=res.v;r.bsan=sanOf(r.b,res.m);
-if(sameM(r.m,res.m))r.pv=res.v;else r.pv=-nega(r.a,d-1,-1e9,1e9,1);
-var wb=wpc(r.bv),wa=wpc(r.pv),wl=Math.max(0,wb-wa);r.wl=wl;
-r.acc=wl<=0?100:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wl)-3.1669));
-r.cls=anCls(wl,r);if(r.cls==='th')r.acc=100;
-var t=anText(r);r.txt=t.d;r.say=t.s;if(r.tag==='bad'&&g.dev){r.txt+=' '+g.dev;r.say+=' Tu quittes ici la théorie de l\'ouverture.';}
-if(r.cls==='im'||r.cls==='er'||r.cls==='ga'){r.alt=applyM(r.b,r.best);}
-accs.push(r);setTimeout(step,0);}
-setTimeout(step,30);}
-function anFinish(R,U){var tot=0;U.forEach(function(r){tot+=r.acc;});var acc=tot/U.length;
-var cnt={th:0,ex:0,bo:0,im:0,er:0,ga:0},worst=null,bestm=null;
-U.forEach(function(r){cnt[r.cls]++;if((r.cls==='er'||r.cls==='ga')&&(!worst||r.wl>worst.wl))worst=r;
-var st=r.b,cp=st.b[r.m.t],val=cp?VAL[cp.toUpperCase()]:0;if(r.cls==='ex'&&(val>=300||inChk(r.a,r.a.t))&&(!bestm||val>bestm.val))bestm={r:r,val:val};});
-var note=acc/5-1.2*cnt.ga-.6*cnt.er-.2*cnt.im;var o=O();var won=g.over==='mat'&&g.st.t!==o.s,lost=g.over==='mat'&&!won;note+=won?.5:(lost?-.5:0);note=Math.max(0,Math.min(20,Math.round(note*2)/2));
-var res=g.over==='mat'?(won?'Victoire par mat':'Défaite par mat'):'Partie nulle';
-var vd=note>=18?'Partie magistrale':note>=16?'Très belle partie':note>=14?'Bonne partie':note>=12?'Partie correcte':note>=10?'Partie moyenne':note>=7?'À retravailler':'Partie à oublier';
-var tips=[];if(cnt.ga>0)tips.push('Avant chaque coup, vérifie si une de tes pièces est en prise ou si l\'adversaire menace quelque chose.');
-if(cnt.er+cnt.im>=3)tips.push('Prends dix secondes de plus sur les coups importants : compare au moins deux candidats.');
-if(U.some(function(r){return r.ply<12&&(r.cls==='er'||r.cls==='ga');}))tips.push('Les erreurs viennent tôt : retravaille la théorie de l\'ouverture en mode Apprendre.');
-if(!tips.length)tips.push('Continue comme ça ! Essaie un niveau d\'adversaire plus élevé.');
-R.forEach(function(r){r.imp=anImp(r);});
-an.S=R;an.U=U;an.sum={acc:acc,note:note,cnt:cnt,worst:worst,best:bestm?bestm.r:null,res:res,vd:vd,tips:tips,n:U.length};
-$('an-load').style.display='none';$('an-main').style.display='';$('an-bil').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
-anPlayBtn();anSchedule(null);}
 function anIntro(){return anPick(['Salut, c\'est Knightmare ! On regarde ta partie ensemble. Je ne te dis que l\'essentiel : les beaux coups, et surtout ce que j\'aurais joué quand ça coince.','Hé, c\'est Knightmare ! Allez, on revoit ta partie. Je ne parle que quand ça vaut le coup.','Me revoilà ! Je déroule ta partie et je ne commente que les moments importants.'],{});}
 /* planifie la suite : attend la fin de la voix pour les coups commentés */
 function anSchedule(r,mode){clearTimeout(an.tm);if(!an.on||!an.auto)return;var tk=an.tok,go=function(){if(tk===an.tok&&an.auto)an.tm=setTimeout(anNext,380/an.spd);};
@@ -1383,21 +1494,6 @@ var d;if(!r)d=2600;else if(mode==='alt')d=2400;else if(!r.imp)d=((r.w?'w':'b')==
 an.tm=setTimeout(anNext,d/an.spd);}
 function anAvatar(){return '<img id="an-av" class="an-av" src="'+$('an-av0').src+'" alt="Knightmare">';}
 function anBub(h){return '<div class="an-row">'+anAvatar()+'<div class="an-bub">'+h+'</div></div>';}
-function anDraw(){var S=an.S,flip=O().s==='b',r=an.p>=0?S[an.p]:null,st,hl=[],hc='hl',card='',u=r&&(r.w?'w':'b')===O().s;
-if(!r){st=newSt();card=anBub('<div class="an-bd"><b>Knightmare</b></div><p>Salut ! Je déroule ta partie à vive allure et je ne commente que les coups qui comptent.</p>');}
-else if(an.alt&&r.alt){st=r.alt;hl=[sqn(r.best.f),sqn(r.best.t)];hc='hlg';card=anBub('<div class="an-bd"><span class="an-b" style="background:#7ee08a">Ma variante</span> <b>'+r.bsan+'</b></div><p>Voilà ce que j\'aurais joué à ta place : '+anWhyB(r)+'</p>');}
-else{st=r.a;hl=[sqn(r.m.f),sqn(r.m.t)];if(r.m.x===2)hl.push(sqn(r.m.t+1),sqn(r.m.t-1));if(r.m.x===3)hl.push(sqn(r.m.t-2),sqn(r.m.t+1));
-var mn=(r.ply>>1)+1,nm2=mn+(r.w?'. ':'… ')+r.san;
-if(u){var c=ANC[r.cls];if(r.cls==='im'||r.cls==='er'||r.cls==='ga')hc='hlr';
-if(r.imp)card=anBub('<div class="an-bd"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm2+'</b></div><p>'+r.txt+'</p>');
-else card='<div class="an-quiet"><span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span> <b>'+nm2+'</b> <span>— rien de spécial à signaler.</span></div>';}
-else{var cp=r.b.b[r.m.t],ex='';if(cp)ex=' Il prend ton '+NMP[cp.toUpperCase()]+'.';else if(r.m.x===1)ex=' Il prend ton pion en passant.';if(inChk(r.a,r.a.t))ex+=legal(r.a).length?' Échec !':' Échec et mat !';
-if(r.imp)card=anBub('<div class="an-bd"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm2+'</b></div><p>L\'adversaire joue '+r.san+'.'+ex+'</p>');
-else card='<div class="an-quiet"><span class="an-b" style="background:#8e97ad">Adversaire</span> <b>'+nm2+'</b></div>';}}
-$('abd').innerHTML=anSq(st,hl,hc,flip);$('an-card').innerHTML=card;
-var m='';an.S.forEach(function(x,j){var c=(x.w?'w':'b')===O().s&&x.cls?' c-'+x.cls:'';m+='<span class="mv'+c+(j===an.p?' on':'')+'" onclick="anGo('+j+')">'+(x.w?((x.ply>>1)+1)+'.':'')+x.san+'</span> ';});
-var ml=$('an-ml');ml.innerHTML=m;var on=ml.querySelector('.on');if(on)ml.scrollLeft=on.offsetLeft-ml.clientWidth/2;
-$('an-var').style.display=(r&&r.alt)?'':'none';$('an-var').firstChild.nodeValue=an.alt?'Ma partie':'Ma variante';}
 function anPlayBtn(){$('an-pp').innerHTML=an.auto?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24" style="fill:currentColor"><path d="M7 4l12 8-12 8z"/></svg>';$('an-sp').textContent='×'+an.spd;}
 function anNext(){clearTimeout(an.tm);if(!an.on||!an.auto)return;var r=an.p>=0?an.S[an.p]:null;
 if(r&&r.alt&&!an.alt){an.alt=true;anDraw();anSchedule(r,'alt');return;}
@@ -1412,30 +1508,249 @@ function anToggle(){clearTimeout(an.tm);if(an.auto){an.auto=false;voStop();anPla
 function anSpeed(){an.spd=an.spd>=3?1:an.spd+1;anPlayBtn();}
 function anAlt(){clearTimeout(an.tm);voStop();an.auto=false;anPlayBtn();an.alt=!an.alt;anDraw();}
 function anHideSum(){$('an-sum').style.display='none';$('an-main').style.display='';}
-function anSum(speak){var s=an.sum;if(!s)return;var C=s.cnt,h='';voStop();
-h+='<div class="an-note">'+'<img class="an-nk" src="'+$('an-av0').src+'" alt="">'+'<div class="an-nn"><b>'+(s.note%1?s.note.toFixed(1).replace('.',','):s.note)+'</b><span>/20</span></div><div class="an-nv">'+s.vd+'</div><div class="an-ns">'+s.res+' · précision '+Math.round(s.acc)+' %</div></div>';
+function anJump(p){anGo(p,true);}
+function anReplay(){voStop();anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();anSchedule(null);}
+function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);voStop();anMusBack();$('ansheet').className='sheet';}
+function anOpen(){if(!g||!g.over||g.hist.length<4)return;anStart();}
+/* ===== V36 : analyse « pro » — thèmes, commentaires, synthèse ===== */
+var MATEC=29000;
+function anMt(v){return Math.abs(v)>MATEC;}
+function anMn(v){return (30001-Math.abs(v))>>1;}
+function anExm(st,e){var m=null;if(!e)return null;legal(st).forEach(function(x){if(!m&&x.f===e.f&&x.t===e.t&&(x.pr||null)===(e.pr||null))m=x;});return m;}
+function anPos1(st,ms){var ls=legal(st);if(!ls.length)return {v:inChk(st,st.t)?-30000:0,m:null,pv:[],d:0,term:true};
+var r=EN.think(st,{depth:14,ms:ms,full:true}),pv=[],s=st;(r.pv||[]).forEach(function(e){var m=anExm(s,e);if(m){pv.push(m);s=applyM(s,m);}});
+return {v:r.v,m:anExm(st,r.m)||ls[0],pv:pv,d:r.d};}
+/* ---- géométrie ---- */
+function anAtkSq(b,s){var p=b[s],u=p.toUpperCase(),x=s&7,y=s>>3,out=[],nx,ny,d,d0,d1;
+if(u==='P'){var dy=isW(p)?1:-1;[-1,1].forEach(function(dx){nx=x+dx;ny=y+dy;if(nx>=0&&nx<8&&ny>=0&&ny<8)out.push(ny*8+nx);});}
+else if(u==='N'){DN.forEach(function(v){nx=x+v[0];ny=y+v[1];if(nx>=0&&nx<8&&ny>=0&&ny<8)out.push(ny*8+nx);});}
+else if(u==='K'){DK.forEach(function(v){nx=x+v[0];ny=y+v[1];if(nx>=0&&nx<8&&ny>=0&&ny<8)out.push(ny*8+nx);});}
+else{d0=u==='B'?4:0;d1=u==='R'?4:8;for(d=d0;d<d1;d++){nx=x+DK[d][0];ny=y+DK[d][1];while(nx>=0&&nx<8&&ny>=0&&ny<8){out.push(ny*8+nx);if(b[ny*8+nx])break;nx+=DK[d][0];ny+=DK[d][1];}}}
+return out;}
+function anAtkrs(b,s,by){var out=[],x=s&7,y=s>>3,w=by==='w',i,d,nx,ny,p,u,py=w?y-1:y+1;
+if(py>=0&&py<8)for(i=-1;i<=1;i+=2){nx=x+i;if(nx>=0&&nx<8&&b[py*8+nx]===(w?'P':'p'))out.push('P');}
+for(i=0;i<8;i++){nx=x+DN[i][0];ny=y+DN[i][1];if(nx>=0&&nx<8&&ny>=0&&ny<8&&b[ny*8+nx]===(w?'N':'n'))out.push('N');}
+for(i=0;i<8;i++){nx=x+DK[i][0];ny=y+DK[i][1];if(nx>=0&&nx<8&&ny>=0&&ny<8&&b[ny*8+nx]===(w?'K':'k'))out.push('K');}
+for(d=0;d<8;d++){nx=x+DK[d][0];ny=y+DK[d][1];while(nx>=0&&nx<8&&ny>=0&&ny<8){p=b[ny*8+nx];if(p){u=p.toUpperCase();if(isW(p)===w&&(u==='Q'||(d<4?u==='R':u==='B')))out.push(u);break;}nx+=DK[d][0];ny+=DK[d][1];}}
+return out;}
+function anMinV(l){var m=1e9;l.forEach(function(u){m=Math.min(m,u==='K'?20000:VAL[u]);});return m;}
+function anHangs(b,s){var p=b[s];if(!p)return false;var u=p.toUpperCase(),c=isW(p)?'w':'b',A=anAtkrs(b,s,c==='w'?'b':'w');if(!A.length)return false;
+if(u==='K')return false;var D=anAtkrs(b,s,c);if(!D.length)return true;return anMinV(A)<VAL[u]-50;}
+function anCF(b,f,col){var n=0;for(var r=0;r<8;r++){var p=b[r*8+f];if(p&&p.toUpperCase()==='P'&&(col==='any'||(col==='w')===isW(p)))n++;}return n;}
+function anPassed(b,s,w){var f=s&7,r=s>>3;for(var ff=Math.max(0,f-1);ff<=Math.min(7,f+1);ff++)for(var rr=0;rr<8;rr++){var p=b[rr*8+ff];if(p&&p.toUpperCase()==='P'&&isW(p)!==w&&(w?rr>r:rr<r))return false;}return true;}
+function anPins(b,col){var out=[],s,p,u,d,d0,d1,x,y,nx,ny,a,q,w=col==='w';
+for(s=0;s<64;s++){p=b[s];if(!p||isW(p)!==w)continue;u=p.toUpperCase();if(u!=='B'&&u!=='R'&&u!=='Q')continue;x=s&7;y=s>>3;d0=u==='B'?4:0;d1=u==='R'?4:8;
+for(d=d0;d<d1;d++){nx=x+DK[d][0];ny=y+DK[d][1];a=-1;while(nx>=0&&nx<8&&ny>=0&&ny<8){q=b[ny*8+nx];if(q){if(isW(q)===w)break;if(a<0)a=ny*8+nx;else{var au=b[a].toUpperCase(),qu=q.toUpperCase();if(qu==='K'||VAL[qu]>VAL[au]+50)out.push({s:s,a:a,b:ny*8+nx,abs:qu==='K',k:s+'-'+a+'-'+(ny*8+nx)});break;}}nx+=DK[d][0];ny+=DK[d][1];}}}
+return out;}
+function anTargets(b,col,skip){var out={},s,p,t;for(s=0;s<64;s++){p=b[s];if(!p||isW(p)!==(col==='w')||s===skip)continue;anAtkSq(b,s).forEach(function(t){var q=b[t];if(q&&isW(q)!==(col==='w')){var qu=q.toUpperCase();if(qu==='K'||VAL[qu]>=300)out[s+'>'+t]=t;}});}return out;}
+/* ---- thèmes d'un coup ---- */
+function anTh(b,m,a,ply){var p=b.b[m.f],u=p.toUpperCase(),w=isW(p),me=w?'w':'b',op=w?'b':'w',T={u:u,ply:ply,w:w};
+var cp=b.b[m.t]||(m.x===1?(w?'p':'P'):null);if(cp){T.cap=cp.toUpperCase();T.capRe=anAtkrs(a.b,m.t,op).length>0;}
+T.chk=inChk(a,a.t);if(T.chk){T.mate=!legal(a).length;T.dbl=anAtkrs(a.b,kingSq(a.b,!w),me).length>=2;}
+T.castle=m.x===2||m.x===3;T.promo=!!m.pr;
+if(!T.castle&&!T.promo)T.hang=anHangs(a.b,m.t)&&!(T.cap&&VAL[T.cap]>=VAL[u]);
+var tg=anAtkSq(a.b,m.t).filter(function(t){var q=a.b[t];if(!q||isW(q)===w)return false;var qu=q.toUpperCase();return qu==='K'||(qu!=='P'&&(anHangs(a.b,t)||VAL[qu]>VAL[u]+40));});
+if(tg.length>=2&&(!T.hang||T.chk))T.fork=tg;
+var pb=anPins(b.b,me).map(function(x){return x.k;}),pa=anPins(a.b,me).filter(function(x){return pb.indexOf(x.k)<0;});if(pa.length)T.pin=pa[0];
+var tb=anTargets(b.b,me,-1),ta=anTargets(a.b,me,m.t);for(var k in ta)if(!tb[k]&&!(+k.split('>')[0]===m.f)){T.disc=ta[k];break;}
+if(!T.fork&&!T.mate){var th=null;anAtkSq(a.b,m.t).forEach(function(t){var q=a.b[t];if(q&&isW(q)!==w&&q.toUpperCase()!=='K'&&VAL[q.toUpperCase()]>=300&&anHangs(a.b,t)&&!anHangs(b.b,t)&&(!th||VAL[q.toUpperCase()]>VAL[a.b[th].toUpperCase()]))th=t;});if(th!==null&&!T.hang)T.thr=th;}
+T.dev=(u==='N'||u==='B')&&(m.f>>3)===(w?0:7)&&ply<24;
+T.centre=u==='P'&&[27,28,35,36].indexOf(m.t)>=0&&ply<18;
+if(u==='R'){var any=anCF(a.b,m.t&7,'any'),ow=anCF(a.b,m.t&7,me);if(!any&&anCF(b.b,m.f&7,'any')>0||!any&&(m.f&7)!==(m.t&7))T.open='open';else if(!ow&&(m.f&7)!==(m.t&7))T.open='semi';}
+if(u==='P'&&!T.cap&&anPassed(a.b,m.t,w)&&!anPassed(b.b,m.f,w))T.passed=true;
+if(u==='P'&&T.cap&&anCF(a.b,m.t&7,me)>1)T.dpawn=true;
+if(u==='K'&&!T.castle&&(w?/[KQ]/.test(b.c):/[kq]/.test(b.c))&&ply<40)T.kmove=true;
+if(u==='Q'&&ply<10&&!T.cap)T.qearly=true;
+return T;}
+/* ---- noms et formulations ---- */
+function anOwn(u,who){return who==='u'?anPos(u):((u==='Q'||u==='R')?'sa ':'son ')+NMP[u];}
+function anOth(u,who){return who==='u'?nm(u)+' adverse':anPos(u);}
+function anLow(s){return s?s.charAt(0).toLowerCase()+s.slice(1):s;}
+function anCap(s){return s?s.charAt(0).toUpperCase()+s.slice(1):s;}
+function anList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];}
+/* fragments : {d: phrase, b: proposition « il … » (coup alternatif)} */
+function anDesc(b,m,a,ply,who){var T=anTh(b,m,a,ply),u=T.u,out=[],S=who==='u'?'Tu':'L\'adversaire',sq=sqn(m.t),pq=who==='u'?'ton':'son';
+function Fx(d,bb){out.push({d:d,b:bb||''});}
+if(T.mate){Fx(who==='u'?'Échec et mat !':'Échec et mat : la partie est finie.','il mettait échec et mat');return out;}
+if(T.promo)Fx(S+' promeut le pion en dame.','il promouvait le pion en dame');
+if(T.fork){var nn=T.fork.map(function(t){return anOth(a.b[t].toUpperCase(),who);});Fx('Fourchette : '+anOwn(u,who)+' attaque en même temps '+anList(nn)+'.','il fourchetait '+anList(nn));}
+if(T.pin){var pa=a.b[T.pin.a].toUpperCase(),pb=a.b[T.pin.b].toUpperCase();
+Fx(T.pin.abs?'Clouage : '+anOth(pa,who)+' est cloué sur '+(who==='u'?'le roi adverse':'ton roi')+'.':'Clouage : '+anOth(pa,who)+' ne peut pas bouger sans laisser '+anOth(pb,who)+'.','il clouait '+nm(pa)+' adverse');}
+if(T.disc!==undefined){var dq=a.b[T.disc].toUpperCase();Fx('Attaque à la découverte : une autre pièce vise maintenant '+anOth(dq,who)+'.','il ouvrait une attaque à la découverte');}
+if(T.cap){var cu=T.cap;
+if(!T.capRe)Fx(cu==='P'?S+(who==='u'?' gagnes':' gagne')+' un pion proprement.':(who==='u'?'Tu gagnes '+nm(cu)+' adverse sans contrepartie.':'L\'adversaire prend '+anPos(cu)+' sans que tu puisses reprendre.'),cu==='P'?'il gagnait un pion proprement':'il gagnait '+nm(cu)+' sans contrepartie');
+else if(Math.abs(VAL[cu]-VAL[u])<=40&&cu!=='P')Fx(who==='u'?'Tu échanges '+anPos(u)+' contre '+nm(cu)+' adverse.':'L\'adversaire échange '+anOwn(u,who)+' contre '+anPos(cu)+'.','il échangeait '+nm(u)+' contre '+nm(cu));
+else if(VAL[cu]>VAL[u]+40)Fx(who==='u'?'Tu prends '+nm(cu)+' adverse avec '+nm(u)+' : l\'échange te profite.':'L\'adversaire prend '+anPos(cu)+' avec '+nm(u)+', et l\'échange lui profite.','il gagnait '+nm(cu)+' contre '+nm(u));
+else if(cu==='P')Fx(S+(who==='u'?' prends':' prend')+' un pion.','il prenait un pion');
+else Fx(S+(who==='u'?' prends':' prend')+' '+(who==='u'?nm(cu)+' adverse':anPos(cu))+' mais '+nm(u)+' peut être repris.','il prenait '+nm(cu));}
+if(T.thr!==undefined){var tu=a.b[T.thr].toUpperCase();Fx('Menace directe sur '+anOth(tu,who)+' en '+sqn(T.thr)+'.','il menaçait '+nm(tu)+' adverse');}
+if(T.chk&&!T.mate)Fx(T.dbl?'Échec double !':'Échec au roi.','il donnait échec');
+if(T.castle)Fx(who==='u'?'Le roque : ton roi se met à l\'abri et ta tour entre en jeu.':'L\'adversaire roque : son roi est à l\'abri.','il mettait ton roi à l\'abri par le roque');
+if(T.centre)Fx('Occupation du centre : un pion en '+sq+'.','il occupait le centre');
+if(T.dev)Fx(who==='u'?'Tu développes ton '+NMP[u]+' en '+sq+'.':'L\'adversaire développe son '+NMP[u]+'.','il développait ton '+NMP[u]);
+if(T.open)Fx(T.open==='open'?'Tour sur une colonne ouverte : une position idéale.':'Tour sur une colonne semi-ouverte, face à un pion adverse.','il installait ta tour sur une colonne ouverte');
+if(T.passed)Fx('Pion passé en '+sq+' : un vrai atout pour la finale.','il créait un pion passé');
+if(T.dpawn&&who==='u')Fx('Cette prise double tes pions : une faiblesse de structure.','');
+if(T.kmove&&who==='u')Fx('Tu déplaces ton roi sans avoir roqué : tu perds le droit au roque.','');
+if(T.qearly)Fx(who==='u'?'Sortie précoce de la dame : elle risque d\'être chassée.':'L\'adversaire sort sa dame très tôt.','');
+return out;}
+function anNewHang(r){var best=null,b=r.b.b,a=r.a.b,w=r.w;for(var s=0;s<64;s++){var p=a[s];if(!p||isW(p)!==w||p.toUpperCase()==='K')continue;if(anHangs(a,s)&&!anHangs(b,s)){var u=p.toUpperCase();if(!best||VAL[u]>VAL[best.u])best={u:u,s:s};}}return best;}
+/* ---- évaluation en mots ---- */
+function anPawns(cp){var v=Math.abs(cp)/100;return (cp<0?'−':'+')+v.toFixed(1).replace('.',',');}
+function anEvW(v){if(anMt(v))return v>0?'tu as un mat forcé en '+anMn(v):'l\'adversaire a un mat forcé en '+anMn(v);var a=Math.abs(v);
+if(a<30)return 'la position est équilibrée';var s=a<90?'léger avantage':a<200?'avantage net':a<450?'gros avantage':'';
+if(!s)return v>0?'tu es en position gagnante':'tu es en position difficile';return v>0?'tu as un '+s:'l\'adversaire a un '+s;}
+function anEvL(v){if(anMt(v))return 'mat';var a=Math.abs(v);return a<30?0:(a<90?1:(a<200?2:(a<450?3:4)))*(v>0?1:-1);}
+function anPhase(st,ply){var t=0;for(var i=0;i<64;i++){var p=st.b[i];if(p){var u=p.toUpperCase();if(u!=='P'&&u!=='K')t+=VAL[u];}}if(ply<20&&t>=5600)return 0;if(t<=2800)return 2;return 1;}
+var ANPH=['l\'ouverture','le milieu de partie','la finale'];
+/* ---- commentaire principal ---- */
+var INTRO={ga:['Aïe ! Là, c\'est une gaffe.','Oh là là, là tu as lâché quelque chose.','Attention, grosse bourde !','Ouch ! Ça, ça fait mal.','Houla, ce coup change tout.','Zut, une vraie gaffe.','Non non non… celui-là, tu vas le regretter.'],er:['Hmm, ce coup est une erreur.','Là, je ne te cache pas que c\'est une erreur.','Ah, là tu t\'es pris les sabots dans le tapis.','Pas terrible, celui-là.','Attention, erreur ici.','Mouais… ce n\'était pas le bon.'],im:['Petite imprécision ici.','Pas tout à fait le meilleur coup.','Ça passe, mais on pouvait mieux faire.','Un poil imprécis.','Correct, mais pas optimal.','Il y avait un cran au-dessus.'],ex:['Joli coup !','Bien vu !','Ça, c\'est du beau jeu.','Bravo, celui-là me plaît !','Excellent réflexe !','Voilà du bon échecs !','Oh, très propre.','Là, tu m\'impressionnes.'],bo:['Bon coup.','Solide.','Ça tient la route.']};
+var LPRE=['À ta place, j\'aurais choisi de ','Moi, j\'aurais plutôt décidé de ','J\'aurais préféré ','La meilleure idée, c\'était de '];
+function anPro(r){var u=r.who==='u',T=r.T,cls=r.cls,V=function(v){return u?v:-v;},ev0=V(r.bv),ev1=V(r.pv),d='',s='',q='';
+var mine=u,desc=anDesc(r.b,r.m,r.a,r.ply,r.who),first=desc[0];
+var evD=' <span class="an-ev">'+anPawns(ev1)+'</span>';
+if(T.mate){return {d:'Échec et mat ! '+(u?'Superbe finish.':'L\'adversaire termine la partie.'),s:u?anPick(['Échec et mat ! Magnifique, bien joué !','Et mat ! Quelle belle conclusion !','Mat ! Tu as bouclé ça proprement.'],r):'Échec et mat. L\'adversaire termine la partie.',q:'Échec et mat.'};}
+if(u&&cls==='th'){var op=O().n;return {d:'Tu suis la théorie de l\'ouverture'+(op?' ('+op+')':'')+'.',s:anPick(['Tu suis bien la théorie de l\'ouverture.','Tu es toujours dans les livres.','Ouverture respectée, continue comme ça.'],r),q:'Théorie.'};}
+if(u&&(cls==='im'||cls==='er'||cls==='ga')){
+var why='',whys='';
+if(r.pv<-MATEC){var rp=r.ppv[0];why='Après '+(rp?sanOf(r.a,rp):'la réponse')+', l\'adversaire a un mat forcé en '+anMn(r.pv)+'.';whys='L\'adversaire a un mat forcé en '+anMn(r.pv)+' coups.';}
+else if(T.hang){why=anCap(anPos(T.u))+' est en prise en '+sqn(r.m.t)+' : l\'adversaire peut le prendre.';whys=anCap(anPos(T.u))+' est en prise en '+spSq(sqn(r.m.t))+'. L\'adversaire n\'a qu\'à le prendre.';}
+else{var nh=anNewHang(r);if(nh){why='Tu laisses '+anPos(nh.u)+' en prise en '+sqn(nh.s)+'.';whys='Tu laisses '+anPos(nh.u)+' en prise en '+spSq(sqn(nh.s))+'.';}
+else if(r.ppv[0]){var rm=r.ppv[0],dd=anDesc(r.a,rm,applyM(r.a,rm),r.ply+1,'o'),f0=dd[0];
+if(f0){why='L\'adversaire a '+sanOf(r.a,rm)+' : '+anLow(f0.d);whys='L\'adversaire a une bonne réponse : '+anLow(f0.d);}}
+if(!why){if(T.kmove){why='Tu perds le droit au roque et ton roi reste exposé.';}
+else if(T.qearly){why='Ta dame sort trop tôt : elle va perdre du temps à fuir.';}
+else if(r.phase===0){why='Ce coup te fait perdre du temps dans le développement.';}
+else if(r.phase===2){why='En finale, chaque temps compte : celui-ci laisse l\'initiative à l\'adversaire.';}
+else why='Ce coup affaiblit ta position.';whys=why;}}
+if(!whys)whys=why;
+var bw=r.best?anDesc(r.b,r.best,applyM(r.b,r.best),r.ply,'u'):[],bf=bw.filter(function(x){return x.b;})[0],bclause=bf?bf.b:'il gardait ta position plus solide';
+var bs=r.bsan;
+d='<b>Pourquoi :</b> '+why+' <b>Mieux valait '+bs+'</b> : '+bclause+'.'+evD;
+var a0=anEvL(ev0),a1=anEvL(ev1),swing=a0!==a1&&!(a0===0&&a1===0)?' La position passe de « '+anEvW(ev0)+' » à « '+anEvW(ev1)+' ».':'';
+s=anPick(INTRO[cls],r)+' '+whys+' '+anPick(LPRE,r)+spMv(r.b,r.best)+' : '+bclause+'.'+swing;
+if(anMt(ev1)&&ev1>0){s+='';}
+q=anCap(why);
+return {d:d,s:s,q:q};}
+/* coups de l'adversaire */
+if(!u&&(cls==='er'||cls==='ga')){var mis=first?first.d:'',bnext='',as2='';
+var sw=anEvW(ev1);d='<b>L\'adversaire se trompe.</b> '+(mis?mis+' ':'')+'Il aurait dû jouer '+r.bsan+'.'+evD;
+s='Là, l\'adversaire se trompe. '+(first?first.d+' ':'')+'Il aurait dû jouer '+spMv(r.b,r.best).replace('jouer ','')+'. Maintenant, '+sw+'.';
+return {d:d,s:s,q:'L\'adversaire se trompe.'};}
+if(first&&(r.nota||!u)){d=(u?'':'<b>L\'adversaire joue '+r.san+'.</b> ')+desc.slice(0,2).map(function(x){return x.d;}).join(' ');
+s=anPick(u?INTRO[cls==='ex'?'ex':'bo']:['Attention.','Regarde bien.','Note ce coup.'],r)+' '+desc.slice(0,2).map(function(x){return x.d;}).join(' ');
+if(u){var same=r.same;d+=' '+(same?'C\'est aussi mon premier choix.':'Très bon coup, même si j\'aurais regardé '+r.bsan+'.');s+=' '+(same?anPick(['C\'est exactement ce que j\'aurais joué.','Je jouais pareil.','On pense la même chose, toi et moi.','C\'est aussi mon choix.'],r):'');}
+d+=evD;return {d:d,s:s,q:first.d};}
+/* coups tranquilles */
+q=first?first.d:(u?anPick(['Coup solide.','Rien à signaler, ça se tient.','On poursuit tranquillement.','Un coup de bon sens.','Ça continue.'],{}):'');
+if(!first&&!u)q=anPick(['Il poursuit son plan.','Réponse de l\'adversaire.','Coup tranquille.'],{});
+return {d:q,s:q,q:q||'…'};}
+
+function anImp(r){if(r.who==='u'){if(r.cls==='im'||r.cls==='er'||r.cls==='ga')return true;if(r.cls==='th')return false;return !!r.nota;}
+return r.cls==='er'||r.cls==='ga'||!!r.nota;}
+function anStart(){an.tok++;var tk=an.tok;an.on=true;anMusCut();an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);voStop();
+var R=anRebuild();$('ansheet').className='sheet open';anFit();anVoIcon();$('an-bil').style.display='none';
+$('an-av0').src=$('kimg').src;
+$('an-load').style.display='';$('an-main').style.display='none';$('an-sum').style.display='none';
+if(!R){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Impossible de relire cette partie.</p>';return;}
+var uc=O().s,N=R.length,us=R.filter(function(r){return (r.w?'w':'b')===uc;});
+if(us.length<2){$('an-load').innerHTML='<p style="text-align:center;padding:30px">Partie trop courte pour être analysée.</p>';return;}
+$('an-load').innerHTML='<img class="an-lk" src="'+$('kimg').src+'" alt=""><p class="an-lt">Je relis ta partie en profondeur…</p><div class="an-pg"><i id="an-pi"></i></div><p class="an-ls" id="an-ls">Position 0 / '+(N+1)+'</p>';
+var A=[],i=0,ms=Math.max(70,Math.min(170,9000/N));EN.clear();
+function step(){if(tk!==an.tok)return;
+if(i>N){anFinish(R,A,uc);return;}
+var st=i<N?R[i].b:R[N-1].a,book=i<N&&R[i].tag==='ok';
+A[i]=anPos1(st,book?30:ms);i++;
+$('an-pi').style.width=Math.round(100*i/(N+1))+'%';$('an-ls').textContent='Position '+i+' / '+(N+1);
+setTimeout(step,0);}
+setTimeout(step,30);}
+function anFinish(R,A,uc){var N=R.length,U=[],dsum=0,dn=0,i,r;
+for(i=0;i<N;i++){r=R[i];var a0=A[i],a1=A[i+1];dsum+=a0.d||0;dn++;
+r.who=(r.w?'w':'b')===uc?'u':'o';r.bv=a0.v;r.best=a0.m||r.m;r.bpv=a0.pv;r.bsan=sanOf(r.b,r.best);r.same=sameM(r.m,r.best);
+r.pv=r.same?r.bv:-a1.v;if(r.pv>r.bv)r.pv=r.bv;r.ppv=a1.pv||[];
+var wb=wpc(r.bv),wa=wpc(r.pv),wl=Math.max(0,wb-wa);r.wl=wl;
+r.acc=wl<=0?100:Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*wl)-3.1669));
+r.cls=anCls(wl,r);if(r.cls==='th')r.acc=100;
+r.phase=anPhase(r.b,r.ply);r.T=anTh(r.b,r.m,r.a,r.ply);
+var V=function(v){return r.who==='u'?v:-v;};r.eu0=V(r.bv);r.eu1=V(r.pv);
+var sw=r.eu1-r.eu0;r.nota=!!(r.T.mate||r.T.fork||r.T.pin||r.T.promo||(r.T.cap&&!r.T.capRe&&VAL[r.T.cap]>=300)||(r.same&&Math.abs(r.eu1-(i?R[i-1].eu1:0))>220));
+if(r.who==='u')U.push(r);}
+R.forEach(function(x){var t=anPro(x);x.txt=t.d;x.say=t.s;x.quiet=t.q;if(x.tag==='bad'&&g.dev&&x.who==='u'){x.txt+=' '+g.dev;x.say+=' Tu quittes ici la théorie de l\'ouverture.';}
+if(x.who==='u'&&(x.cls==='im'||x.cls==='er'||x.cls==='ga'))x.alt=applyM(x.b,x.best);x.imp=anImp(x);});
+/* courbe d'évaluation (POV joueur) */
+var cur=[],last=A[N],ls=R[N-1].a.t===uc?last.v:-last.v;
+for(i=0;i<N;i++)cur.push(R[i].eu0);cur.push(ls);
+/* phases */
+var ph=[[],[],[]];U.forEach(function(x){ph[x.phase].push(x);});
+var phs=ph.map(function(l){if(!l.length)return null;var t=0,bad=0;l.forEach(function(x){t+=x.acc;if(x.cls==='er'||x.cls==='ga')bad++;});return {n:l.length,acc:t/l.length,bad:bad};});
+var tot=0;U.forEach(function(x){tot+=x.acc;});var acc=tot/U.length,oa=0,on2=0;R.forEach(function(x){if(x.who==='o'){oa+=x.acc;on2++;}});oa=on2?oa/on2:0;
+var cnt={th:0,ex:0,bo:0,im:0,er:0,ga:0},worst=null,bestm=null,swing=null;
+U.forEach(function(x){cnt[x.cls]++;if((x.cls==='er'||x.cls==='ga')&&(!worst||x.wl>worst.wl))worst=x;
+var val=x.T.cap?VAL[x.T.cap]:0,sc=(x.T.mate?5000:0)+(x.T.fork?900:0)+(x.T.pin?500:0)+(!x.T.capRe?val:0);if((x.cls==='ex'||x.cls==='bo')&&x.nota&&(!bestm||sc>bestm.sc))bestm={r:x,sc:sc};});
+for(i=1;i<cur.length;i++){var dv=Math.abs(wpc(cur[i])-wpc(cur[i-1]));if(!swing||dv>swing.dv)swing={dv:dv,ply:i-1,from:cur[i-1],to:cur[i]};}
+/* thèmes à travailler */
+var th={hang:0,missed:0,king:0,open:0,end:0},ke=false;
+U.forEach(function(x){if(x.wl>=10){if(x.T.hang||anNewHang(x))th.hang++;
+if(x.best){var bt=anTh(x.b,x.best,applyM(x.b,x.best),x.ply);if(bt.mate||bt.fork||bt.pin||(bt.cap&&!bt.capRe&&VAL[bt.cap]>=300))th.missed++;}
+if(x.phase===0)th.open++;if(x.phase===2)th.end++;}if(x.T.kmove)th.king++;});
+var castled=U.some(function(x){return x.T.castle;});if(!castled&&U.length>=14)th.king++;
+var note=acc/5-1.2*cnt.ga-.6*cnt.er-.2*cnt.im;var o=O();var won=g.over==='mat'&&g.st.t!==o.s,lost=g.over==='mat'&&!won;note+=won?.5:(lost?-.5:0);var fw=wpc(cur[cur.length-1]);note+=(fw-50)/50*2.5;note=Math.max(0,Math.min(20,Math.round(note*2)/2));
+var res=g.over==='mat'?(won?'Victoire par mat':'Défaite par mat'):'Partie nulle';
+var vd=note>=18?'Partie magistrale':note>=16?'Très belle partie':note>=14?'Bonne partie':note>=12?'Partie correcte':note>=10?'Partie moyenne':note>=7?'À retravailler':'Partie à oublier';
+var tips=[];
+if(th.hang>=1)tips.push('Avant chaque coup, fais le tour de tes pièces : laquelle est attaquée, laquelle n\'est pas protégée ? '+th.hang+' de tes coups ont laissé une pièce en prise.');
+if(th.missed>=1)tips.push('Tu as laissé passer '+th.missed+' occasion'+(th.missed>1?'s':'')+' tactique'+(th.missed>1?'s':'')+' (mat, fourchette, clouage ou pièce gagnée). Entraîne-toi aux problèmes tactiques : c\'est le plus rentable.');
+if(th.king>=1)tips.push('Pense à la sécurité de ton roi : roque tôt, et évite de déplacer le roi avant.');
+if(th.open>=2)tips.push('Tes erreurs viennent de l\'ouverture : retravaille la théorie en mode Apprendre et développe une pièce à chaque coup.');
+if(th.end>=2)tips.push('La finale est à travailler : active ton roi, pousse tes pions passés et compte les coups.');
+if(cnt.er+cnt.im>=3&&!th.hang)tips.push('Prends dix secondes de plus sur les coups importants : compare au moins deux candidats.');
+if(!tips.length)tips.push('Continue comme ça ! Essaie un niveau d\'adversaire plus élevé.');
+an.S=R;an.U=U;an.cur=cur;
+an.sum={acc:acc,oa:oa,note:note,cnt:cnt,worst:worst,best:bestm?bestm.r:null,swing:swing,phs:phs,th:th,res:res,vd:vd,tips:tips,n:U.length,dep:dn?Math.round(dsum/dn):0};
+$('an-load').style.display='none';$('an-main').style.display='';$('an-bil').style.display='';an.p=-1;an.alt=false;an.auto=true;anDraw();
+anPlayBtn();anSchedule(null);}
+
+function anDraw(){var S=an.S,flip=O().s==='b',r=an.p>=0?S[an.p]:null,st,hl=[],hc='hl',card='',u=r&&r.who==='u';
+if(!r){st=newSt();card=anBub('<div class="an-bd"><b>Knightmare</b></div><p>Salut ! Je déroule ta partie et je ne commente que les moments qui comptent : tactiques, erreurs et tournants.</p>');}
+else if(an.alt&&r.alt){st=r.alt;hl=[sqn(r.best.f),sqn(r.best.t)];hc='hlg';card=anBub('<div class="an-bd"><span class="an-b" style="background:#7ee08a">Ma variante</span> <b>'+r.bsan+'</b></div><p>Voilà ce que j\'aurais joué à ta place.</p>');}
+else{st=r.a;hl=[sqn(r.m.f),sqn(r.m.t)];if(r.m.x===2)hl.push(sqn(r.m.t+1),sqn(r.m.t-1));if(r.m.x===3)hl.push(sqn(r.m.t-2),sqn(r.m.t+1));
+var mn=(r.ply>>1)+1,nm2=mn+(r.w?'. ':'… ')+r.san,c=ANC[r.cls],badge=u?'<span class="an-b" style="background:'+c[1]+'">'+c[0]+'</span>':'<span class="an-b" style="background:#8e97ad">Adversaire</span>';
+if(u&&(r.cls==='im'||r.cls==='er'||r.cls==='ga'))hc='hlr';
+if(r.imp)card=anBub('<div class="an-bd">'+badge+' <b>'+nm2+'</b></div><p>'+r.txt+'</p>');
+else card='<div class="an-quiet">'+badge+' <b>'+nm2+'</b> <span>— '+(r.quiet||'…')+'</span></div>';}
+$('abd').innerHTML=anSq(st,hl,hc,flip);$('an-card').innerHTML=card;
+var m='';an.S.forEach(function(x,j){var c=x.who==='u'&&x.cls?' c-'+x.cls:'';m+='<span class="mv'+c+(j===an.p?' on':'')+'" onclick="anGo('+j+')">'+(x.w?((x.ply>>1)+1)+'.':'')+x.san+'</span> ';});
+var ml=$('an-ml');ml.innerHTML=m;var on=ml.querySelector('.on');if(on)ml.scrollLeft=on.offsetLeft-ml.clientWidth/2;
+$('an-var').style.display=(r&&r.alt)?'':'none';$('an-var').firstChild.nodeValue=an.alt?'Ma partie':'Ma variante';}
+function anCurve(){var c=an.cur,W=320,H=84,n=c.length-1,h='<svg class="an-cv" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><line x1="0" y1="'+H/2+'" x2="'+W+'" y2="'+H/2+'" stroke="#98a0b3" stroke-dasharray="3 4" stroke-width=".8"/>',pts=[];
+c.forEach(function(v,i){pts.push((n?i*W/n:0).toFixed(1)+','+(H-H*wpc(v)/100).toFixed(1));});
+var area='M0,'+H/2+' L'+pts.join(' L')+' L'+W+','+H/2+' Z';
+h+='<path d="'+area+'" fill="rgba(217,190,138,.18)"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#D9BE8A" stroke-width="1.8" stroke-linejoin="round"/>';
+an.U.forEach(function(x){if(x.cls==='im'||x.cls==='er'||x.cls==='ga'){var i=x.ply+1,xx=n?i*W/n:0,yy=H-H*wpc(c[i])/100;h+='<circle cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="'+(x.cls==='ga'?4.6:3.6)+'" fill="'+ANC[x.cls][1]+'" stroke="#0b0f17" stroke-width="1" onclick="anJump('+x.ply+')" style="cursor:pointer"/>';}});
+return h+'</svg>';}
+function anSum(speak){var s=an.sum;if(!s)return;var h='';voStop();
+var nt=s.note%1?s.note.toFixed(1).replace('.',','):s.note;
+h+='<div class="an-note"><img class="an-nk" src="'+$('an-av0').src+'" alt=""><div class="an-nn"><b>'+nt+'</b><span>/20</span></div><div class="an-nv">'+s.vd+'</div><div class="an-ns">'+s.res+' · ta précision '+Math.round(s.acc)+' % · adversaire '+Math.round(s.oa)+' %</div></div>';
+h+='<p class="an-hd">Évolution de la partie (de ton point de vue)</p><div class="an-cvw">'+anCurve()+'<div class="an-cvl"><span>Début</span><span>Fin</span></div></div><p class="an-sm">Au-dessus de la ligne, tu es mieux ; en dessous, c\'est l\'adversaire. Les points colorés sont tes imprécisions, erreurs et gaffes : touche-les pour les revoir.</p>';
+var pn=['Ouverture','Milieu de partie','Finale'],pt='';
+s.phs.forEach(function(p,i){if(!p)return;var a=Math.round(p.acc),cm=a>=90?'très solide':a>=75?'correct':a>=60?'à améliorer':'fragile';pt+='<div class="an-ph"><span>'+pn[i]+'</span><i style="--w:'+a+'%"></i><b>'+a+' %</b><em>'+cm+(p.bad?' · '+p.bad+' erreur'+(p.bad>1?'s':''):'')+'</em></div>';});
+if(pt)h+='<p class="an-hd">Tes trois phases de jeu</p><div class="an-phs">'+pt+'</div>';
 var rows=[['ex','Excellents'],['bo','Bons coups'],['th','Théorie'],['im','Imprécisions'],['er','Erreurs'],['ga','Gaffes']];
 h+='<p class="an-hd">Récapitulatif — touche un coup pour le revoir</p><div class="an-tb">';
 rows.forEach(function(rw){var k=rw[0],list=an.U.filter(function(r){return r.cls===k;});if(!list.length&&k==='th')return;
 h+='<div class="an-tr" style="--c:'+ANC[k][1]+'"><div class="an-th"><i></i><span>'+rw[1]+'</span><b>'+list.length+'</b></div><div class="an-tc">';
 if(!list.length)h+='<em>aucun</em>';list.forEach(function(r){h+='<span class="an-cp" onclick="anJump('+r.ply+')">'+((r.ply>>1)+1)+(r.w?'.':'…')+r.san+'</span>';});h+='</div></div>';});
 h+='</div>';
-if(s.worst)h+='<div class="an-kp bad" onclick="anJump('+s.worst.ply+')"><b>⚠ Ton moment le plus coûteux</b><span>'+((s.worst.ply>>1)+1)+(s.worst.w?'. ':'… ')+s.worst.san+' ('+ANC[s.worst.cls][0].toLowerCase()+') — j\'aurais joué '+s.worst.bsan+'.</span></div>';
-h+='<div class="an-tip"><b>Mon conseil</b>'+s.tips.map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>';
-h+='<p class="an-fn">Analyse réalisée par le moteur de Knightmare (3 à 4 coups d\'avance) : elle peut passer à côté de plans plus profonds.</p>';
+function kp(cls,t,sub,p){return '<div class="an-kp '+cls+'" onclick="anJump('+p+')"><b>'+t+'</b><span>'+sub+'</span></div>';}
+if(s.swing&&s.swing.dv>=12){var x=an.S[s.swing.ply],good=(x.who==='u')===(wpc(s.swing.to)>wpc(s.swing.from));h+=kp(good?'':'bad','🔄 Le tournant de la partie',((x.ply>>1)+1)+(x.w?'. ':'… ')+x.san+' : '+anEvW(s.swing.from)+' → '+anEvW(s.swing.to)+'.',x.ply);}
+if(s.best)h+=kp('','⭐ Ton plus beau coup',((s.best.ply>>1)+1)+(s.best.w?'. ':'… ')+s.best.san+' — '+anLow((s.best.T.fork?'Fourchette':s.best.T.mate?'Échec et mat':s.best.T.pin?'Clouage':s.best.T.cap?'Prise gagnante':'Coup précis'))+'.',s.best.ply);
+if(s.worst)h+=kp('bad','⚠ Ton moment le plus coûteux',((s.worst.ply>>1)+1)+(s.worst.w?'. ':'… ')+s.worst.san+' ('+ANC[s.worst.cls][0].toLowerCase()+') — j\'aurais joué '+s.worst.bsan+'.',s.worst.ply);
+h+='<div class="an-tip"><b>Mon conseil de pro</b>'+s.tips.map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>';
+h+='<p class="an-fn">Analyse du moteur de Knightmare (environ '+s.dep+' coups d\'avance sur chaque position). Un moteur de poche ne remplace pas un entraîneur humain.</p>';
 h+='<div class="an-act"><button class="pill" onclick="anReplay()"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/></svg>Revoir</button><button class="pill" onclick="anClose()">Fermer</button></div>';
 $('an-sum').innerHTML=h;$('an-main').style.display='none';$('an-sum').style.display='';$('an-sum').scrollTop=0;
-if(speak&&VO.on&&voOk()){var n=s.note%1?String(s.note).replace('.',' virgule '):s.note;voSay('Voilà, ta note : '+n+' sur 20. '+s.vd+'. '+s.tips[0],null);var a=$('an-nk');}}
-function anJump(p){anGo(p,true);}
-function anReplay(){voStop();anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();anSchedule(null);}
-function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);voStop();anMusBack();$('ansheet').className='sheet';}
-function anOpen(){if(!g||!g.over||g.hist.length<4)return;anStart();}
-
-function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
-for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
-pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
-h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
-return h;}
+if(speak&&VO.on&&voOk()){var n=s.note%1?String(s.note).replace('.',' virgule '):s.note,pb=-1,pw=101;s.phs.forEach(function(p,i){if(p&&p.n>=3&&p.acc<pw){pw=p.acc;pb=i;}});
+var t='Voilà, ta note : '+n+' sur 20. '+s.vd+'. ';if(pb>=0&&pw<80)t+='Ton point faible : '+ANPH[pb]+'. ';t+=s.tips[0];voSay(t,null);}}
 
 </script>
 </body>
