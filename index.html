@@ -547,6 +547,11 @@ body{height:var(--H,100dvh)}
 /* ===== V33 : meilleur contraste blancs / noirs ===== */
 .pw{-webkit-text-stroke:1.3px var(--pwo)!important}
 .pb{-webkit-text-stroke:1.2px var(--pbo)!important;filter:drop-shadow(0 0 1.6px rgba(255,244,214,.8)) drop-shadow(0 1.5px 1px rgba(0,0,0,.6))!important}
+/* fou noir : on comble les vides blancs du glyphe */
+.pb.bsh{position:relative}
+.pb.bsh::before{content:"";position:absolute;left:31%;top:27%;width:38%;height:42%;border-radius:50%;background:#0b0b10;z-index:-1;-webkit-text-stroke:0}
+.pb.bsh{z-index:auto}
+.pb.bsh{-webkit-text-stroke:.45px var(--pbo)!important}
 </style>
 </head>
 <body>
@@ -605,7 +610,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 34</p>
+<p class="ver">Version 35</p>
 </div>
 </div>
 <div class="sheet" id="ssheet">
@@ -826,7 +831,7 @@ var c=((fi+ra)%2===0)?'l':'d';
 if(r.last.indexOf(s)>=0)c+=' hl';
 if(s===sel)c+=' sel';else if(s===hs||s===hd)c+=' hint';
 var pc=r.p[s],g='';
-if(pc)g='<span class="'+(pc===pc.toUpperCase()?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>';
+if(pc)g='<span class="'+(pc===pc.toUpperCase()?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>';
 var lb='';
 if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';
 if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
@@ -1026,7 +1031,7 @@ function capRow(list,adv){list=list.slice().sort(function(a,b){return VAL[b.toUp
 function drawG(){var o=O(),f='abcdefgh',h='',flip=o.s==='b',uw=o.s==='w',i,x,y,fi,ra,s,c,pc,g2,lb,ks=g.chk||g.over==='mat'?kingSq(g.st.b,g.st.t==='w'):-1;
 for(y=0;y<8;y++){for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';
 if(g.last.indexOf(s)>=0)c+=' hl';if(i===g.sel)c+=' sel';if(i===ks)c+=' chk';if(g.dests.indexOf(i)>=0)c+=' dest'+(g.st.b[i]?' cap':'');
-pc=g.st.b[i];g2='';if(pc)g2='<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>';
+pc=g.st.b[i];g2='';if(pc)g2='<span class="'+(isW(pc)?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>';
 lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
 h+='<div class="sq '+c+'" data-sq="'+s+'" onclick="clk(\''+s+'\')">'+lb+g2+'</div>';}}
 $('board').innerHTML=h;
@@ -1304,7 +1309,10 @@ var ex=/!\s*$/.test(p),q=/\?\s*$/.test(p);u.rate=Math.min(1.45,1.14+.08*(an.spd-
 u.onend=function(){setTimeout(next,i<parts.length?140:0);};u.onerror=function(){setTimeout(next,0);};
 try{speechSynthesis.speak(u);}catch(e){end();}}
 next();return true;}
-function voToggle(){VO.on=!VO.on;voSave();if(!VO.on)voStop();anVoIcon();}
+var anMc=false;
+function anMusCut(){try{if(VO.on&&an.on&&OPT.mus&&mus.on){anMc=true;musicStop();}}catch(e){}}
+function anMusBack(){try{if(anMc){anMc=false;if(OPT.mus)musicStart();}}catch(e){}}
+function voToggle(){VO.on=!VO.on;voSave();if(!VO.on){voStop();anMusBack();}else anMusCut();anVoIcon();}
 function anVoIcon(){var b=$('an-vo');if(b)b.textContent=VO.on?'🔊':'🔇';var s=$('s-voice');if(s)s.checked=VO.on;}
 function voUI(){var sel=$('s-vsel');if(!sel)return;var vs=voList(),cur=voPick(),h='';vs.forEach(function(v){h+='<option value="'+v.name.replace(/"/g,'')+'"'+(cur&&cur.name===v.name?' selected':'')+'>'+v.name+' ('+v.lang+')</option>';});
 sel.innerHTML=h||'<option>Voix du téléphone</option>';sel.disabled=!vs.length;$('s-voice').checked=VO.on;}
@@ -1317,7 +1325,7 @@ addEventListener('resize',function(){if(an.on)anFit();});
 function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
 for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
 pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
-h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
+h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
 return h;}
 
 function anSay(r,cb){return false;}
@@ -1326,7 +1334,7 @@ if(!mine)return cv>=300||chk;
 if(r.cls==='im'||r.cls==='er'||r.cls==='ga')return true;
 if(r.cls==='ex')return cv>=300||chk||m.x===2||m.x===3;
 return r.tag==='bad';}
-function anStart(){an.tok++;var tk=an.tok;an.on=true;an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);voStop();
+function anStart(){an.tok++;var tk=an.tok;an.on=true;anMusCut();an.S=[];an.p=-1;an.alt=false;an.sum=null;clearTimeout(an.tm);voStop();
 var R=anRebuild();$('ansheet').className='sheet open';anFit();anVoIcon();$('an-bil').style.display='none';
 $('an-av0').src=$('kimg').src;
 $('an-load').style.display='';$('an-main').style.display='none';$('an-sum').style.display='none';
@@ -1420,13 +1428,13 @@ $('an-sum').innerHTML=h;$('an-main').style.display='none';$('an-sum').style.disp
 if(speak&&VO.on&&voOk()){var n=s.note%1?String(s.note).replace('.',' virgule '):s.note;voSay('Voilà, ta note : '+n+' sur 20. '+s.vd+'. '+s.tips[0],null);var a=$('an-nk');}}
 function anJump(p){anGo(p,true);}
 function anReplay(){voStop();anHideSum();an.p=-1;an.alt=false;an.auto=true;anDraw();anPlayBtn();anSchedule(null);}
-function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);voStop();$('ansheet').className='sheet';}
+function anClose(){an.tok++;an.on=false;clearTimeout(an.tm);voStop();anMusBack();$('ansheet').className='sheet';}
 function anOpen(){if(!g||!g.over||g.hist.length<4)return;anStart();}
 
 function anSq(st,hl,hc,flip){var f='abcdefgh',h='',x,y,fi,ra,s,i,c,pc,lb;
 for(y=0;y<8;y++)for(x=0;x<8;x++){fi=flip?7-x:x;ra=flip?y+1:8-y;s=f[fi]+ra;i=sqi(s);c=((fi+ra)%2===0)?'l':'d';if(hl.indexOf(s)>=0)c+=' '+hc;
 pc=st.b[i];lb='';if(x===0)lb+='<span class="cn" style="top:2px;left:3px">'+ra+'</span>';if(y===7)lb+='<span class="cn" style="bottom:2px;right:3px">'+f[fi]+'</span>';
-h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
+h+='<div class="sq '+c+'">'+lb+(pc?'<span class="'+(isW(pc)?'pw':'pb')+(pc.toUpperCase()==='B'?' bsh':'')+'">'+G[pc.toUpperCase()]+'</span>':'')+'</div>';}
 return h;}
 
 </script>
