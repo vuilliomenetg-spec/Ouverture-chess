@@ -608,6 +608,24 @@ body{height:var(--H,100dvh)}
 .pr-em{text-align:center;color:var(--mute);font-size:14px;padding:12px}
 .pr-fn{font-size:11.5px;color:var(--mute);margin:10px 4px 8px;text-align:center}
 
+
+.top{display:grid;grid-template-columns:clamp(88px,26vw,116px) minmax(0,1fr);column-gap:8px}
+.top>.pbd{grid-column:1;grid-row:1/4;height:auto;max-width:none;width:auto;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:6px 4px;border-radius:18px;border:1.5px solid #C9A96A;background:linear-gradient(160deg,rgba(var(--nv),.95),rgba(30,45,80,.9));box-shadow:0 0 14px rgba(201,169,106,.25)}
+.top>.trow,.top>.modes,.top>.orow{grid-column:2;min-width:0}
+.top>.pbd img{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);border:2px solid #C9A96A;object-position:50% 14%}
+.top>.pbd .pt{align-items:center;text-align:center;max-width:100%}
+.top>.pbd .pn{font-family:var(--serif);font-size:16px;max-width:96px;color:#D9BE8A}
+.top>.pbd .pe{font-size:12px;font-weight:600;color:#D9BE8A;white-space:nowrap}
+.top .mode i{display:none}
+.top .mode{font-size:14.5px;padding:0 3px;min-width:0;white-space:nowrap}
+.top .obtn{padding:0 10px;gap:6px;font-size:16px}
+.top .obtn .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .obtn .sd{font-size:12px;flex:none}
+.top .dtop{min-width:0;overflow:hidden;white-space:nowrap}
+.top .dtop .dl{font-size:13.5px}
+@media(max-width:399px){.top .dtop .dl{display:none}.top .dtop .ds{display:inline}.top .mode{font-size:13px}}
+@media(min-width:400px){.top .dtop .dl{display:inline}.top .dtop .ds{display:none}}
+@media(max-height:820px){.top>.pbd img{width:clamp(44px,13vw,56px);height:clamp(44px,13vw,56px)}.top>.pbd .pn{font-size:14.5px}.top>.pbd .pe{font-size:11px}}
 </style>
 </head>
 <body>
@@ -623,7 +641,7 @@ body{height:var(--H,100dvh)}
 </div>
 <div class="app">
 <div class="top">
-<div class="trow"><button class="pbd" id="pbd" onclick="prOpen()" aria-label="Mon profil"><img id="pbd-i" alt=""><span class="pt"><span class="pn" id="pbd-n"></span><span class="pe" id="pbd-e"></span></span></button><button class="dtop" onclick="openDon()"><svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.2 3 12 3 8.9 3 6.3 5 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7C19 4.5 21 6.3 21 8.9c0 3.1-2 6.3-9 11.6z"/></svg><span class="dl">Faire un don avec PayPal</span><span class="ds">Don PayPal</span></button><button class="qbtn" onclick="openSet()" aria-label="Réglages"><svg class="gr" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button><button class="qbtn" onclick="tutoStart()" aria-label="Revoir le tutoriel">?</button></div>
+<button class="pbd" id="pbd" onclick="prOpen()" aria-label="Mon profil"><img id="pbd-i" alt=""><span class="pt"><span class="pn" id="pbd-n"></span><span class="pe" id="pbd-e"></span></span></button><div class="trow"><button class="dtop" onclick="openDon()"><svg viewBox="0 0 24 24"><path d="M12 20.5C5 15.2 3 12 3 8.9 3 6.3 5 4.5 7.3 4.5c1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7C19 4.5 21 6.3 21 8.9c0 3.1-2 6.3-9 11.6z"/></svg><span class="dl">Faire un don avec PayPal</span><span class="ds">Don PayPal</span></button><button class="qbtn" onclick="openSet()" aria-label="Réglages"><svg class="gr" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button><button class="qbtn" onclick="tutoStart()" aria-label="Revoir le tutoriel">?</button></div>
 <div class="modes">
 <button class="mode on" id="m-learn" onclick="setMode('learn')"><i>♟&#xFE0E;</i> Apprendre</button>
 <button class="mode" id="m-train" onclick="setMode('train')"><i>♞&#xFE0E;</i> S'entraîner</button>
@@ -666,7 +684,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 40</p>
+<p class="ver">Version 41</p>
 </div>
 </div>
 <div class="sheet" id="prsheet"><div class="sh-back" onclick="prClose()"></div><div class="sh-body"><div class="sh-h"></div>
