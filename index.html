@@ -684,7 +684,7 @@ body{height:var(--H,100dvh)}
 <div id="cbk" class="chips"></div>
 <div id="info"></div>
 <div class="rst-row"><button class="rst" id="rst1" onclick="askReset(1)"></button><button class="rst" onclick="askReset(0)">Tout remettre à zéro</button></div>
-<p class="ver">Version 41</p>
+<p class="ver">Version 42</p>
 </div>
 </div>
 <div class="sheet" id="prsheet"><div class="sh-back" onclick="prClose()"></div><div class="sh-body"><div class="sh-h"></div>
@@ -1366,7 +1366,7 @@ function tType(html,k){var kn=$('kn'),el=$('tt'),toks=html.match(/<[^>]+>|[^<]/g
 kn.classList.add('talk');el.innerHTML='';tFlag=false;tBusy=true;
 function fin(){kn.classList.remove('talk');tBusy=false;res();}
 (function step(){if(my!==tTy||k!==tt){res();if(my===tTy)tBusy=false;return;}var c=0;while(i<toks.length&&(tFlag||c<2)){out+=toks[i++];if(toks[i-1][0]!=='<')c++;}
-var open=(out.match(/<b>/g)||[]).length-(out.match(/<\/b>/g)||[]).length;el.innerHTML=out+(open>0?'</b>':'');
+var open=(out.match(/<b>/g)||[]).length-(out.match(/<\/b>/g)||[]).length;var rest=toks.slice(i).join('');el.innerHTML=out+(open>0?'</b>':'')+'<span style="visibility:hidden">'+(open>0?'<b>':'')+rest+'</span>';
 if(i<toks.length)setTimeout(step,26);else fin();})();}
 function tNext(k){return tTyDone.then(function(){return new Promise(function(res,rej){var b=$('tnext'),chk=setInterval(function(){if(k!==tt){clearInterval(chk);tNx=null;rej('x');}},250);b.classList.add('pulse');
 tNx=function(){clearInterval(chk);tNx=null;b.classList.remove('pulse');res();};});});}
